@@ -27,11 +27,11 @@ def register_extension_tools(mcp) -> None:
             str,
             Field(description="Interest profile name: data/arxiv_mcp/firefront/profiles/<name>.json."),
         ] = "default",
-        max_results: Annotated[int, Field(description="Max papers kept after ranking.")] = 40,
+        max_results: Annotated[int, Field(description="Max papers kept after ranking.")] = 60,
         min_score: Annotated[
             float,
             Field(description="Min relevance margin (best interest sim minus best exclude sim). ~0.15-0.18 is strict."),
-        ] = 0.15,
+        ] = 0.13,
         apply_filter: Annotated[
             bool, Field(description="False returns the raw, unranked window (no embedding).")
         ] = True,
@@ -59,7 +59,7 @@ def register_extension_tools(mcp) -> None:
 
         ## Examples
         `run_firefront_scan_tool(topic="weekly", days=7)` ->
-        `{"success": True, "paper_count": 40, "stats": {"unique": 2389, "kept": 40, ...}, ...}`
+        `{"success": True, "paper_count": 60, "stats": {"unique": 2389, "kept": 60, ...}, ...}`
         """
         return await run_firefront_scan(
             topic,
