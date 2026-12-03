@@ -1042,7 +1042,7 @@ async def store_paper_to_calibre(
         try:
             # Book-size HTML (2610.13455: 1.1 MB) needs room; failures stay
             # non-fatal by design.
-            ok, md_content, _, _ = await asyncio.wait_for(fetch_html_markdown(aid), timeout=180)
+            ok, md_content, _, _, _ = await asyncio.wait_for(fetch_html_markdown(aid), timeout=180)
             if ok and md_content:
                 md_path = str(tmp_dir / f"arxiv_{safe_id}.txt")
                 with open(md_path, "w", encoding="utf-8") as fh:
@@ -2633,7 +2633,7 @@ def epistemic_profile_prompt(paper_id: str = "2603.26524v1", max_claims: str = "
     """Workflow prompt for deep epistemic profiling."""
     from arxiv_mcp.services.epistemic_deep import epistemic_profile_prompt_text
 
-    return epistemic_profile_prompt_text(paper_id=paper_id, max_claims=max_claims)
+    return epistemic_profile_prompt_text(paper_id=paper_id, max_claims=int(max_claims))
 
 
 try:
@@ -2641,4 +2641,4 @@ try:
 
     register_extension_tools(mcp)
 except Exception as _ext_exc:
-    log.info("Extension tools not loaded: %s", _ext_exc)
+    log.warning("Extension tools not loaded: %s", _ext_exc)

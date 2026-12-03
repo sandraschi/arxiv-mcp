@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from typing import Annotated
+from typing import Annotated, Any
 
-from pydantic import Any, Field
+from pydantic import Field
 
 
 def register_extension_tools(mcp) -> None:

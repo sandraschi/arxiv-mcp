@@ -340,9 +340,9 @@ async def _fetch_openalex_graph(
     references: list[dict[str, Any]] = []
     ref_ids = [r for r in (work.get("referenced_works") or []) if isinstance(r, str)][: max(limit, 1)]
     if ref_ids:
-        refs_url = (
-            f"{base}/works?{urlencode({'filter': f'openalex:{"|".join(r.rsplit("/", 1)[-1] for r in ref_ids)}', 'per-page': len(ref_ids), 'select': select})}"
-            + (f"&mailto={quote(mailto)}" if mailto else "")
+        ref_filter = "openalex:" + "|".join(r.rsplit("/", 1)[-1] for r in ref_ids)
+        refs_url = f"{base}/works?{urlencode({'filter': ref_filter, 'per-page': len(ref_ids), 'select': select})}" + (
+            f"&mailto={quote(mailto)}" if mailto else ""
         )
         refs_payload = await get_text(
             refs_url, settings=settings, cache_endpoint="openalex", accept="application/json", use_cache=True

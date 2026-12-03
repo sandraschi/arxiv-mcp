@@ -67,7 +67,14 @@ async def run_firefront_scan(
     collected.sort(key=lambda x: x.get("published") or "", reverse=True)
 
     if queue_to_inbox and collected:
-        from arxiv_mcp.services.inbox import get_inbox_manager
+        try:
+            from arxiv_mcp.services.inbox import get_inbox_manager  # ty: ignore[import-not-found]
+        except ImportError as exc:
+            # services/inbox.py was planned but never landed; fail loudly instead
+            # of an opaque ModuleNotFoundError deep in the scan.
+            raise NotImplementedError(
+                "queue_to_inbox=True requires arxiv_mcp.services.inbox, which is not implemented yet"
+            ) from exc
 
         inbox_items = [
             {

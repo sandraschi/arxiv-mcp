@@ -92,7 +92,7 @@ def apply_arxiv_user_agent(client: Any) -> None:
         logger.debug("apply_arxiv_user_agent failed")
 
 
-def arxiv_retry[T](settings: Settings, fn: Callable[[], T]) -> T | dict[str, Any]:
+def arxiv_retry(settings: Settings, fn: Callable[[], T]) -> T | dict[str, Any]:
     """Run sync arXiv API work with exponential backoff; return tool_error dict on exhaustion."""
     max_attempts = max(1, settings.arxiv_max_retries + 1)
     last_exc: BaseException | None = None

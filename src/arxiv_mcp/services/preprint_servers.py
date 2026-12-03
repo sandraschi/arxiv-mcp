@@ -18,7 +18,9 @@ import json
 import logging
 import time
 import urllib.request as _req
+from collections.abc import Callable
 from dataclasses import dataclass
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -304,7 +306,7 @@ def search_psyarxiv(query: str, limit: int = 20, hours: int = 720) -> list[Paper
 
 # ── Fan-out search ────────────────────────────────────────────────────────────
 
-SERVER_FUNCTIONS: dict[str, callable] = {
+SERVER_FUNCTIONS: dict[str, Callable[..., Any] | None] = {
     "arxiv": None,  # handled by existing papers.py
     "biorxiv": search_biorxiv,
     "medrxiv": search_medrxiv,
