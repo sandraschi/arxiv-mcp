@@ -35,12 +35,14 @@ def register_extension_tools(mcp) -> None:
             structured recovery hints.
 
         ## Return Format
-        `{"success": bool, "message": str, "data": {...}}` - success flag with
-        a human-readable message plus the payload keys described above.
-        Failures carry `success: False` with `error` + `error_type`.
+        `{"success": True, "message": str, "topic": str, "days": int, "paper_count": int,
+        "digest_path": str, "papers": [...first 50...], "ingested": [...], "errors": [...], "hint": str}`.
+        Per-category fetch failures are collected in `errors` rather than failing the scan;
+        the full paper list is only in the digest file.
 
         ## Examples
-        `run_firefront_scan_tool(paper_id="2501.00001")` -> `{"success": True, "message": ...}`
+        `run_firefront_scan_tool(topic="agents", categories=["cs.AI"], days=3)` ->
+        `{"success": True, "paper_count": 42, "digest_path": ".../digest_agents_1764751200.json", ...}`
         """
         return await run_firefront_scan(
             topic,

@@ -24,12 +24,11 @@ async def run_firefront_scan(
 ) -> dict[str, Any]:
     """Collect recent arXiv papers per category, dedupe, optionally ingest, write digest JSON.
 
-    ``queue_to_inbox=True`` additionally queues every collected paper (not just
-    ``ingest_top_n``) into the persistent inbox (``services/inbox.py``) with a
-    cheap rule-based epistemic tag computed from the abstract - no full ingest,
-    no LLM call. Use ``arxiv_inbox(operation='triage')`` afterwards for LLM
-    relevance verdicts, then ``arxiv_inbox(operation='promote')`` for the ones
-    worth keeping.
+    ``queue_to_inbox`` is reserved and NOT implemented: there is no
+    ``services/inbox.py`` and no ``arxiv_inbox`` tool. Passing True raises
+    NotImplementedError. Triage of new papers is expected to go through the
+    digest JSON (and possibly aiwatcher fleet ingest) instead; see 2026-12-03
+    decision in git log.
     """
     settings = settings or load_settings()
     cats = [c.strip() for c in (categories or ["cs.AI", "cs.LG", "q-bio.NC"]) if c.strip()]
