@@ -16,33 +16,50 @@ def register_extension_tools(mcp) -> None:
         categories: Annotated[
             list[str] | None, Field(description="arXiv categories to scan; defaults to cs.AI, cs.LG, q-bio.NC.")
         ] = None,
-        days: Annotated[
-            int, Field(description="Rolling window in days (converted to hours for list_category_latest).")
-        ] = 7,
-        limit_per_category: Annotated[int, Field(description="Max papers per category before dedupe.")] = 25,
+        days: Annotated[int, Field(description="Window in days; every submission in it is fetched.")] = 7,
+        limit_per_category: Annotated[
+            int, Field(description="Safety cap on papers fetched per category before filtering (max 3000).")
+        ] = 1500,
         ingest_top_n: Annotated[
-            int, Field(description="If > 0, ingest this many newest papers into the depot (HTML/PDF).")
+            int, Field(description="If > 0, ingest this many top-ranked kept papers into the depot (HTML/PDF).")
         ] = 0,
+        profile: Annotated[
+            str,
+            Field(description="Interest profile name: data/arxiv_mcp/firefront/profiles/<name>.json."),
+        ] = "default",
+        max_results: Annotated[int, Field(description="Max papers kept after ranking.")] = 40,
+        min_score: Annotated[
+            float,
+            Field(description="Min relevance margin (best interest sim minus best exclude sim). ~0.15-0.18 is strict."),
+        ] = 0.15,
+        apply_filter: Annotated[
+            bool, Field(description="False returns the raw, unranked window (no embedding).")
+        ] = True,
     ) -> dict[str, Any]:
-        """RUN_FIREFRONT_SCAN - Collect recent arXiv papers and write a digest JSON.
+        """RUN_FIREFRONT_SCAN - Fetch a full arXiv window, keep only papers matching your interests.
 
-            Scans ``list_category_latest`` across categories (default cs.AI, cs.LG, q-bio.NC),
-            deduplicates by paper id, optionally ingests the top N into the depot, and saves
-            ``data/arxiv_mcp/firefront/digest_{topic}_{timestamp}.json``. Pair with
-            ``firefront_scan_prompt`` for LLM triage of the digest.
-
-            Rate limits on the arXiv API are retried automatically; transient failures return
-            structured recovery hints.
+            Fetches every submission of the last ``days`` in each category (default cs.AI,
+            cs.LG, q-bio.NC) via a submittedDate range query, dedupes, then ranks each paper
+            by embedding similarity to the ``interests`` of the firefront profile minus its
+            similarity to the profile's ``exclude`` topics (vehicles, aerodynamics, finance,
+            medical imaging etc. by default). Keeps the top ``max_results`` with score >=
+            ``min_score``, optionally ingests the top N, and saves
+            ``data/arxiv_mcp/firefront/digest_{topic}_{timestamp}.json`` including the
+            next 10 near misses for tuning. Embeddings are cached per paper id, so repeat
+            scans only embed new papers. A cold 7-day scan of ~2400 papers takes a few
+            minutes on CPU. Pair with ``firefront_scan_prompt`` for LLM triage.
 
         ## Return Format
         `{"success": True, "message": str, "topic": str, "days": int, "paper_count": int,
-        "digest_path": str, "papers": [...first 50...], "ingested": [...], "errors": [...], "hint": str}`.
-        Per-category fetch failures are collected in `errors` rather than failing the scan;
-        the full paper list is only in the digest file.
+        "stats": {"fetched", "unique", "passed_threshold", "kept", "below_threshold",
+        "excluded_by_profile", "seconds", ...}, "digest_path": str, "profile_path": str,
+        "papers": [{"paper_id", "title", "published", "abs_url", "score", "matched_interest"}],
+        "near_misses": [...], "ingested": [...], "errors": [...], "hint": str}`.
+        Per-category fetch failures are collected in `errors` rather than failing the scan.
 
         ## Examples
-        `run_firefront_scan_tool(topic="agents", categories=["cs.AI"], days=3)` ->
-        `{"success": True, "paper_count": 42, "digest_path": ".../digest_agents_1764751200.json", ...}`
+        `run_firefront_scan_tool(topic="weekly", days=7)` ->
+        `{"success": True, "paper_count": 40, "stats": {"unique": 2389, "kept": 40, ...}, ...}`
         """
         return await run_firefront_scan(
             topic,
@@ -50,6 +67,10 @@ def register_extension_tools(mcp) -> None:
             days=days,
             limit_per_category=limit_per_category,
             ingest_top_n=ingest_top_n,
+            profile=profile,
+            max_results=max_results,
+            min_score=min_score,
+            apply_filter=apply_filter,
         )
 
     from arxiv_mcp.codehunt_service import (

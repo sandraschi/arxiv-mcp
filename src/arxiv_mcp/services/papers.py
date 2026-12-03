@@ -212,6 +212,43 @@ async def list_category_latest(
     return _raise_if_error(await asyncio.to_thread(_run))
 
 
+async def list_category_window(
+    category: str,
+    *,
+    hours: int,
+    max_results: int = 1500,
+    settings: Settings | None = None,
+) -> list[PaperSummary]:
+    """Return every paper submitted to ``category`` in the last ``hours`` (up to ``max_results``).
+
+    Unlike :func:`list_category_latest` this uses an explicit ``submittedDate`` range
+    query and large pages, so a 7-day window of cs.AI (~1000+ papers) is actually
+    covered instead of being capped at the newest few dozen.
+    """
+    settings = settings or load_settings()
+    cat = category.strip()
+    if not cat:
+        raise ValueError("category is required")
+    end = datetime.now(tz=UTC)
+    start = end - timedelta(hours=max(1, hours))
+    search = arxiv.Search(
+        query=f"cat:{cat} AND submittedDate:[{start:%Y%m%d%H%M} TO {end:%Y%m%d%H%M}]",
+        max_results=min(max(max_results, 1), 3000),
+        sort_by=arxiv.SortCriterion.SubmittedDate,
+    )
+
+    def _run() -> list[PaperSummary] | dict[str, Any]:
+        def _inner() -> list[PaperSummary]:
+            client = arxiv.Client(delay_seconds=settings.client_delay_seconds, page_size=500, num_retries=0)
+            apply_arxiv_user_agent(client)
+            return [_result_to_summary(r) for r in client.results(search)]
+
+        return arxiv_retry(settings, _inner)
+
+    result = _raise_if_error(await asyncio.to_thread(_run))
+    return result if isinstance(result, list) else [result]
+
+
 _ARXIV_ID_RE = re.compile(r"arxiv\.org/(?:abs|pdf)/([0-9]{4}\.[0-9]{4,5})(?:v\d+)?", re.IGNORECASE)
 _BARE_ARXIV_RE = re.compile(r"\b([0-9]{4}\.[0-9]{4,5})(?:v\d+)?\b")
 
