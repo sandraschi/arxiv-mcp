@@ -45,7 +45,7 @@ def test_deepseek_has_no_v1_prefix():
     row = llm_providers.require_provider("deepseek")
     assert row["base_url"] == "https://api.deepseek.com"
     assert row["chat_path"] == "/chat/completions"
-    assert row["curated"][0] == "deepseek-v4-flash"
+    assert row["curated"][0] == "deepseek-flash"
 
 
 def test_meta_contributor_first():
