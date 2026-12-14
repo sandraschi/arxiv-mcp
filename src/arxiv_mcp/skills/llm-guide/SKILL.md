@@ -118,7 +118,8 @@ were pure starvation. Empty replies with tiny `num_predict` caps are a test
 artifact (thinking traces eat the budget), not a model flaw.
 Zombie rule: a `llama-server.exe` whose parent is dead is NEVER useful (only
 its own engine routes to it) — kill on sight, it is pure VRAM leak. Workers
-with a live host parent (ollama engine/app, LM Studio) are always skipped.
+with any live parent are always skipped: hosts (ollama engine/app, LM Studio)
+and standalone llama.cpp servers started from a shell or script alike.
 Automated: `arxiv-mcp/scripts/Remove-OllamaZombies.ps1` + `OllamaZombieSweep`
 scheduled task (15 min, user scope; SYSTEM-owned strays still need an
 elevated kill).

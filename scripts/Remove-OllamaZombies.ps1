@@ -1,13 +1,15 @@
-# Remove-OllamaZombies.ps1 — kill parentless llama-server.exe runners (VRAM leaks).
+# Remove-OllamaZombies.ps1 - kill parentless llama-server.exe runners (VRAM leaks).
 #
 # Background: Ollama (and LM Studio) spawn llama-server.exe workers per loaded
 # model. When the parent dies uncleanly, workers stay resident holding GiBs of
-# VRAM, and the next engine cannot load — looks exactly like "Ollama is down".
+# VRAM, and the next engine cannot load - looks exactly like "Ollama is down".
 # A worker whose parent is dead is NEVER useful: only its own engine routes
 # traffic to it, and a new engine never adopts old workers. So: kill them all.
 #
-# Never touched: workers whose parent is alive AND a known host (ollama engine,
-# ollama app, LM Studio, …). LM Studio's workers are always skipped that way.
+# Never touched: any worker whose parent is alive - a known host (ollama engine,
+# ollama app, LM Studio, ...) or anything else (a shell or script running a
+# standalone llama.cpp server). Only a dead parent marks a zombie. A parent PID
+# that Windows reused for a newer process counts as dead (start-time check).
 #
 # Usage:
 #   pwsh -NoProfile -File Remove-OllamaZombies.ps1            # one sweep now
@@ -45,10 +47,13 @@ function Stop-OllamaModelsGracefully {
     return $models.Count
 }
 
-function Get-ProcessInfo([int]$pid) {
+# NB: the parameter must not be named $pid - that is PowerShell's read-only
+# automatic variable, and binding to it throws (which made every parent look dead).
+function Get-ProcessInfo([int]$ProcId) {
     try {
-        $w = Get-CimInstance Win32_Process -Filter "ProcessId = $pid" -ErrorAction Stop
-        $p = Get-Process -Id $pid -ErrorAction SilentlyContinue
+        $w = Get-CimInstance Win32_Process -Filter "ProcessId = $ProcId" -ErrorAction Stop
+        if (-not $w) { return @{ Exists = $false } }
+        $p = Get-Process -Id $ProcId -ErrorAction SilentlyContinue
         return @{ Exists = $true; Name = $w.Name; Parent = [int]$w.ParentProcessId; Start = $p.StartTime }
     } catch { return @{ Exists = $false } }
 }
@@ -64,9 +69,15 @@ function Remove-Zombies {
             $pw = Get-CimInstance Win32_Process -Filter "ProcessId = $($w.Id)" -ErrorAction Stop
             $pp = Get-ProcessInfo ([int]$pw.ParentProcessId)
         } catch { $pp = @{ Exists = $false } }
-        $managed = $pp.Exists -and ($ManagedParents -contains ($pp.Name -replace '\.exe$', ''))
-        if ($managed) { $kept += "$($w.Id) (parent $($pp.Name) alive)"; continue }
-        $parentDesc = if ($pp.Exists) { "$($pp.Name) (not a host)" } else { 'parent dead' }
+        # PID reuse: a "parent" that started after the worker is a different process.
+        $alive = $pp.Exists -and (-not ($pp.Start -and $w.StartTime -and $pp.Start -gt $w.StartTime))
+        if ($alive) {
+            $isHost = $ManagedParents -contains ($pp.Name -replace '\.exe$', '')
+            $kind = if ($isHost) { 'host' } else { 'standalone' }
+            $kept += "$($w.Id) (parent $($pp.Name) alive, $kind)"
+            continue
+        }
+        $parentDesc = if ($pp.Exists) { "parent pid reused by $($pp.Name)" } else { 'parent dead' }
         try {
             Stop-Process -Id $w.Id -Force -ErrorAction Stop
             $killed += "$($w.Id) [$parentDesc]"
