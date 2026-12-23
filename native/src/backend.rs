@@ -1,6 +1,6 @@
 use std::fs::{self, File, OpenOptions};
 use std::io::{Read, Write};
-use std::net::{SocketAddr, TcpStream, ToSocketAddrs};
+use std::net::{SocketAddr, TcpListener, TcpStream, ToSocketAddrs};
 use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
 use std::str::FromStr;
@@ -21,6 +21,8 @@ const ENV_HOST: &str = "ARXIV_MCP_HOST";
 const ENV_TAURI: &str = "ARXIV_TAURI";
 const ENV_DATA_DIR: &str = "ARXIV_MCP_DATA_DIR";
 const HEALTH_PATH: &str = "/api/health";
+#[cfg(windows)]
+const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
 fn dev_backend_path() -> Option<PathBuf> {
     if !cfg!(debug_assertions) { return None; }
@@ -104,23 +106,43 @@ fn port_holder_is_responsive(port: u16) -> bool {
     String::from_utf8_lossy(&buf[..n]).split_whitespace().nth(1) == Some("200")
 }
 
-fn free_port(port: u16) {
-    #[cfg(windows)]
-    {
-        let script = format!(
-            "Get-NetTCPConnection -LocalPort {port} -ErrorAction SilentlyContinue \
-            | ForEach-Object {{ taskkill /F /PID `$_.OwningProcess /T 2>$null }}"
-        );
-        let _ = Command::new("powershell.exe")
-            .args(["-NoProfile", "-Command", &script])
-            .stdout(Stdio::null()).stderr(Stdio::null())
-            .status();
-        thread::sleep(Duration::from_millis(500));
-    }
+#[cfg(windows)]
+fn taskkill(args: &[&str]) {
+    use std::os::windows::process::CommandExt;
+    let _ = Command::new("taskkill.exe")
+        .args(args)
+        .creation_flags(CREATE_NO_WINDOW)
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status();
 }
 
-fn stop_managed_child(state: &BackendProcess) {
+/// Wait until the port can be bound; if it is taken, kill a leftover backend of this app.
+///
+/// Image-name only: never kill whoever owns the port (TAURI_PRODUCTION_PITFALLS.md section 15)
+/// and never this app's own exe (section 16 #8). Only when the port is taken, because the same
+/// exe can be another MCP client's stdio server ("Register in AI tools" in the installer).
+fn free_port(port: u16) -> bool {
+    for attempt in 0..240 {
+        // The same bind the backend is about to do.
+        if TcpListener::bind(("127.0.0.1", port)).is_ok() {
+            return true;
+        }
+        if attempt == 0 {
+            #[cfg(windows)]
+            taskkill(&["/F", "/T", "/IM", BACKEND_NAME]);
+        }
+        thread::sleep(Duration::from_millis(500));
+    }
+    false
+}
+
+/// A onefile backend is two processes, so end the whole tree.
+pub fn stop_managed_child(state: &BackendProcess) {
     if let Some(mut child) = state.0.lock().unwrap().take() {
+        #[cfg(windows)]
+        taskkill(&["/F", "/T", "/PID", &child.id().to_string()]);
         let _ = child.kill();
         let _ = child.wait();
     }
@@ -139,7 +161,11 @@ pub fn spawn_backend(app: AppHandle, state: &BackendProcess) -> Result<String, S
         return Ok(format!("Attached to existing backend on port {BACKEND_PORT}"));
     }
 
-    free_port(BACKEND_PORT);
+    if !free_port(BACKEND_PORT) {
+        let msg = format!("port {BACKEND_PORT} is held by another program");
+        log_line(&app, &msg);
+        return Err(msg);
+    }
 
     let backend_path = materialize_backend(&app)?;
     let workdir = app.path().executable_dir().ok().unwrap_or_default();
@@ -162,7 +188,7 @@ pub fn spawn_backend(app: AppHandle, state: &BackendProcess) -> Result<String, S
         .env(ENV_HOST, "127.0.0.1")
         .env(ENV_TAURI, "1")
         .env(ENV_DATA_DIR, data_dir.to_string_lossy().to_string())
-        .stdout(Stdio::null()); // stdout to NUL — pipe buffer hangs the backend
+        .stdout(Stdio::null()); // stdout to NUL - pipe buffer hangs the backend
 
     // Redirect stderr to a file so we can see crash tracebacks
     let stderr_path = app.path().app_log_dir().ok().map(|d| {
@@ -182,11 +208,10 @@ pub fn spawn_backend(app: AppHandle, state: &BackendProcess) -> Result<String, S
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
-        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
         command.creation_flags(CREATE_NO_WINDOW);
     }
 
-    let mut child = command
+    let child = command
         .spawn()
         .map_err(|e| format!("Failed to spawn {}: {e}", backend_path.display()))?;
 
