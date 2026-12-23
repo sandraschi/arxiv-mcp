@@ -23,6 +23,10 @@
 - Bundle: 50 tools from a clean unpack without the repo's environment.
 - CUA smoke, first run: 11 of 12. The bridge check read the dark dashboard in colour and missed its text, although all
   screenshots show LIVE. The script reads greyscale now and looks for "Pipeline Healthy".
+- CUA smoke, second run (2026-12-24): stopped in phase 3. The installer still used port 11236, the test already 11308
+  (moved in `7fa62fd`, BUG-122). Rebuild after every port change, and compare the build time with `git log`.
+- The same run replaced the user's own `arxiv-mcp` entry in Claude Code. `claude mcp get` hides entries blocked by
+  `deniedMcpServers`, so the installer took the name for free. It now reads the owner from `~/.claude.json`.
 - Not tested: Calibre export, code-hunt and firefront scans, deep analysis with a language model.
 
 ## Build 2026-10-05 (v0.7.1)

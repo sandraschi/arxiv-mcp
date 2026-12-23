@@ -146,12 +146,27 @@ if (-not $Clients -or $Clients -contains 'claude-code') {
         $prev = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
         try { & claude @CliArgs *> $null; return $LASTEXITCODE } finally { $ErrorActionPreference = $prev }
     }
-    # 'free' = no entry, 'own' = its command is ours, 'other' = someone else's
+    # 'free' = no entry, 'own' = its command is ours, 'other' = someone else's or unreadable.
+    # Read the file (never write it): `claude mcp get` says "No MCP server named" for an entry that
+    # is only blocked by deniedMcpServers, and the installer then replaced it (arxiv-mcp 0.7.1).
     function Get-ClaudeOwner {
-        $prev = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
-        try { $text = (& claude mcp get $Name 2>$null | Out-String -Width 4096); $code = $LASTEXITCODE } finally { $ErrorActionPreference = $prev }
-        if ($code -ne 0) { return 'free' }
-        if ($text.IndexOf($Command, [StringComparison]::OrdinalIgnoreCase) -ge 0) { return 'own' }
+        $file = Join-Path $userHome '.claude.json'
+        if (-not (Test-Path -LiteralPath $file)) { return 'free' }
+        try {
+            # Not plain ConvertFrom-Json: the file can hold keys that differ only in case (D:/ and d:/).
+            $text = [IO.File]::ReadAllText($file)
+            if ($PSVersionTable.PSVersion.Major -ge 6) { $state = ConvertFrom-Json $text -AsHashtable }
+            else {
+                Add-Type -AssemblyName System.Web.Extensions
+                $parser = New-Object System.Web.Script.Serialization.JavaScriptSerializer
+                $parser.MaxJsonLength = [int]::MaxValue
+                $parser.RecursionLimit = 1000
+                $state = $parser.DeserializeObject($text)
+            }
+        } catch { return 'other' }
+        $servers = $state['mcpServers']
+        if (-not $servers -or -not $servers.ContainsKey($Name)) { return 'free' }
+        if ([string]$servers[$Name]['command'] -eq $Command) { return 'own' }
         return 'other'
     }
     if (-not $cc -or $ConfigRoot) { Write-Result 'Claude Code' 'not-found' '' }
