@@ -10,7 +10,7 @@
   <a href="https://github.com/casey/just"><img src="https://img.shields.io/badge/just-ready_to_go-7c5cfc?style=flat-square&logo=just&logoColor=white" alt="Just"></a>
   <a href="https://github.com/astral-sh/ruff"><img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json" alt="Ruff"></a>
   <a href="https://python.org"><img src="https://img.shields.io/badge/Python-3.13+-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python"></a>
-  <a href="tests/"><img src="https://img.shields.io/badge/tests-97%20passing-brightgreen?style=flat-square" alt="Tests"></a>
+  <a href="tests/"><img src="https://img.shields.io/badge/tests-190%20passing-brightgreen?style=flat-square" alt="Tests"></a>
   <a href="https://github.com/PrefectHQ/fastmcp"><img src="https://img.shields.io/badge/FastMCP-3.2-7c5cfc?style=flat-square" alt="FastMCP"></a>
 </p>
 
@@ -69,23 +69,14 @@ No API keys, no cloud, no subscription. Pick a row, paste the prompt into chat, 
 
 ## Quick start
 
-Download **`arXiv MCP_*_x64-setup.exe`** from [Releases](https://github.com/sandraschi/arxiv-mcp/releases/latest) → double-click → launch **arXiv MCP**.
+Download **`arxiv-mcp-0.7.1-setup.exe`** from [Releases](https://github.com/sandraschi/arxiv-mcp/releases/latest), double-click it, then launch **arXiv MCP**.
 
 Claude Desktop bundle (one-liner):
 ```powershell
 powershell -c "irm https://github.com/sandraschi/arxiv-mcp/releases/latest/download/install.ps1 | iex"
 ```
 
-Developers from source:
-
-```powershell
-git clone https://github.com/sandraschi/arxiv-mcp
-cd arxiv-mcp
-uv sync --extra rag
-.\start.ps1
-```
-
-Dashboard **http://127.0.0.1:10771** · backend **http://127.0.0.1:10770** · MCP HTTP **/mcp**
+Running from source: **[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)**
 
 All install paths: **[INSTALL.md](INSTALL.md)**
 
@@ -137,7 +128,7 @@ Every line below is a real prompt you can paste into chat once the server is con
 
 | Companion Server | Feature Unlocked | Status | Setup |
 |---|---|---|---|
-| [`calibre-mcp`](https://github.com/sandraschi/calibre-mcp) | store_paper_to_calibre, pdf-ebook-catalog | Optional | [Install Guide](https://github.com/sandraschi/calibre-mcp#quick-install) |
+| [`calibre-mcp`](https://github.com/sandraschi/calibremcp) | store_paper_to_calibre, pdf-ebook-catalog | Optional | [Install Guide](https://github.com/sandraschi/calibremcp#quick-install) |
 
 > **Self-Contained Companions**: Fleet companions operate independently. Installing companions does not trigger transitive dependency chains.
 
@@ -149,6 +140,7 @@ Every line below is a real prompt you can paste into chat once the server is con
 |---------|------|-----|
 | Backend (REST + MCP `/mcp`) | 10770 | http://127.0.0.1:10770 |
 | Web dashboard | 10771 | http://127.0.0.1:10771 |
+| Installed desktop app (own backend) | 11236 | http://127.0.0.1:11236 |
 
 ---
 
@@ -176,6 +168,8 @@ Fleet central mirror: [mcp-central-docs/projects/arxiv-mcp](https://github.com/s
 ---
 
 ## Requirements
+
+The desktop app needs Windows 10/11 and nothing below. Running from source needs:
 
 - **Python 3.11+** via [uv](https://docs.astral.sh/uv/)
 - **Node.js LTS** for the web dashboard (`web_sota/`)

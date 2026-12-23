@@ -4,10 +4,10 @@
 
 ## Desktop app (recommended)
 
-1. [Releases](https://github.com/sandraschi/arxiv-mcp/releases/latest) → **`arXiv MCP_*_x64-setup.exe`**
+1. [Releases](https://github.com/sandraschi/arxiv-mcp/releases/latest): **`arxiv-mcp-0.7.1-setup.exe`**
 2. Double-click → install → launch **arXiv MCP**
 
-No build step. Backend **10770** starts with the app.
+No build step. The app starts its own backend on **11236**.
 
 ## From source (developers)
 

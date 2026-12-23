@@ -5,11 +5,11 @@
 **Download, double-click, done.** No Git, no Python, no `just`, no build step.
 
 1. Go to [Releases](https://github.com/sandraschi/arxiv-mcp/releases/latest)
-2. Download **`arXiv MCP_*_x64-setup.exe`**
+2. Download **`arxiv-mcp-0.7.1-setup.exe`**
 3. Double-click the installer → finish the wizard
 4. Launch **arXiv MCP** from the Start menu
 
-That's it. The app includes the UI and Python backend (backend starts automatically on **10770**).
+That's it. The app includes the UI and Python backend (backend starts automatically on **11236**, so it can run next to a source install on 10770).
 
 **Requirements:** Windows 10/11. [WebView2](https://developer.microsoft.com/microsoft-edge/webview2/) if the installer prompts for it (usually already on the system).
 
@@ -110,8 +110,8 @@ Full guide: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
 ## Verify installation
 
-1. **Desktop app or dashboard:** health indicator shows backend on **10770**
-2. **Health:** `GET http://127.0.0.1:10770/api/health` → OK
+1. **Desktop app or dashboard:** health indicator shows the backend online
+2. **Health:** `GET http://127.0.0.1:11236/api/health` (desktop app) or `GET http://127.0.0.1:10770/api/health` (source install) returns OK
 3. **MCP host prompt:** *Search arXiv for recent papers about robotic manipulation in cs.RO.*
 
 ---

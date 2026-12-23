@@ -27,6 +27,14 @@ For RAG tests and semantic search:
 uv sync --extra dev --extra rag
 ```
 
+Start backend and dashboard:
+
+```powershell
+.\start.ps1
+```
+
+Dashboard http://127.0.0.1:10771, backend http://127.0.0.1:10770, MCP HTTP `/mcp`.
+
 For prefab paper cards:
 
 ```powershell
@@ -61,7 +69,7 @@ pre-commit install
 ```
 src/arxiv_mcp/       Python MCP server + FastAPI
 web_sota/            React + Vite dashboard (10771)
-tests/               pytest (97+ tests)
+tests/               pytest (190 tests)
 config/              code-hunt watch lists, feeds
 docs/                Detailed guides
 ```

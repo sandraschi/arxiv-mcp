@@ -45,7 +45,7 @@ The high-density arXiv research pipe for AI agents and humans — search papers,
 
 ## Quick start
 
-Download **`arXiv MCP_*_x64-setup.exe`** from [Releases](https://github.com/sandraschi/arxiv-mcp/releases/latest) → double-click → launch **arXiv MCP**.
+Download **`arxiv-mcp-0.7.1-setup.exe`** from [Releases](https://github.com/sandraschi/arxiv-mcp/releases/latest), double-click it, then launch **arXiv MCP**.
 
 Developers from source:
 

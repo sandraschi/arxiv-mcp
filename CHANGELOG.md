@@ -4,7 +4,26 @@ All notable changes to **arxiv-mcp** are documented here.
 
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
-## [Unreleased] — 2026-10-15 (book-DoS fix)
+## [0.7.1] - 2026-12-23
+
+First release since 0.7.0. It also contains everything listed below under "Unreleased".
+
+### Fixed
+- **Empty searches**: words that arXiv does not index ("is", "you", "the") are left out of free-text queries. "attention is all you need" returned nothing before.
+- **`list_category_latest`**: the default window is 72 hours, not 24. arXiv announces papers a day or more after submission, so 24 hours was usually empty.
+- **Wikipedia tools**: they work again. Wikimedia refused the made-up browser name with 403.
+- **`reindex_depot_vectors`**: uses the chunks stored at ingest. It cut the text differently before, so hybrid search joined the wrong passages. Run it once if you used it with an older version.
+- **Data folder**: the Claude Desktop bundle and the packaged backend keep the depot in `%APPDATA%\ai.fleet.arxiv-mcp`, not in the program folder, which is replaced on update.
+- **AI app registration**: the installed backend speaks MCP over stdio when an AI app starts it. It started a web server instead.
+- **Installer**: an `arxiv-mcp` entry in an AI app that points to another install is neither overwritten nor removed.
+- **Desktop app**: it ends its whole backend on exit, and no longer stops an unrelated program that uses its port.
+- **Help and watch lists**: `arxiv_help` pages and the code-hunt lists are now part of the installer and the bundle.
+- **Desktop pages**: pages opened while the backend is still starting now wait for it, and the API docs page shows the API docs.
+
+### Added
+- `GET /api/v1/request-log`: the most recent requests, used by the installer smoke test.
+
+## [Unreleased] - 2026-10-15 (book-DoS fix)
 
 ### Fixed
 - **Event-loop blocking on book-size ingests**: `ingest_paper_with_fallback` ran
