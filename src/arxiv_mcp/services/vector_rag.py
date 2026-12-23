@@ -222,8 +222,8 @@ def search_depot_semantic(
 
 
 def reindex_all_vectors(settings: Settings | None = None) -> dict[str, Any]:
-    """Rebuild LanceDB index from SQLite corpus markdown files."""
-    from arxiv_mcp.services.corpus import _chunk_text, get_paper_markdown, list_ingested
+    """Rebuild LanceDB index from the chunks stored in the SQLite corpus."""
+    from arxiv_mcp.services.corpus import _chunk_text, get_paper_markdown, list_ingested, stored_chunks
 
     settings = settings or load_settings()
     if not rag_deps_available():
@@ -242,7 +242,7 @@ def reindex_all_vectors(settings: Settings | None = None) -> dict[str, Any]:
         detail = get_paper_markdown(row["arxiv_id"], settings=settings)
         if not detail or not detail.get("markdown"):
             continue
-        chunks = _chunk_text(detail["markdown"])
+        chunks = stored_chunks(row["arxiv_id"], settings=settings) or _chunk_text(detail["markdown"])
         rec = index_paper_vectors(row["arxiv_id"], detail["title"], chunks, settings=settings)
         if rec.get("vector_indexed"):
             indexed += 1

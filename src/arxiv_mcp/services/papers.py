@@ -88,6 +88,12 @@ def _raise_if_error(result: PaperSummary | list[PaperSummary] | dict[str, Any]) 
 # field prefixes ti/au/abs/co/jr/cat/rn/id/all, operators AND/OR/ANDNOT, parens.
 _ADVANCED_QUERY_RE = re.compile(r"\b(?:ti|au|abs|co|jr|cat|rn|id|all):|\b(?:AND|OR|ANDNOT)\b|[()]")
 _FREE_TEXT_TOKEN_RE = re.compile(r'"([^"]+)"|(\S+)')
+# Lucene's English stopwords. arXiv does not index them: all:is matches 0 papers, so a single
+# one in an AND query emptied the result (measured 2026-12-23).
+_STOPWORDS = frozenset(
+    "a an and are as at be but by for if in into is it no not of on or such that the their then "
+    "there these they this to was will with".split()
+)
 
 
 def free_text_to_arxiv_query(text: str) -> str:
@@ -106,9 +112,9 @@ def free_text_to_arxiv_query(text: str) -> str:
         phrase, word = phrase.strip(), word.strip('"')
         if phrase:
             terms.append(f'all:"{phrase}"')
-        elif word:
+        elif word and word.lower() not in _STOPWORDS:
             terms.append(f"all:{word}")
-    return " AND ".join(terms)
+    return " AND ".join(terms) or f'all:"{q}"'
 
 
 def build_query(base: str, categories: list[str] | None) -> str:
@@ -178,10 +184,13 @@ async def list_category_latest(
     category: str,
     *,
     limit: int = 25,
-    hours: int = 24,
+    hours: int = 72,
     settings: Settings | None = None,
 ) -> list[PaperSummary]:
-    """Return recent papers in a category, filtered to roughly the last ``hours``."""
+    """Return recent papers in a category, filtered to roughly the last ``hours``.
+
+    arXiv announces papers a day or more after submission, so windows under 72 h are often empty.
+    """
     settings = settings or load_settings()
     cat = category.strip()
     if not cat:

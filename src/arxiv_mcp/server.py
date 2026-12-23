@@ -353,7 +353,13 @@ async def fetch_full_text(
 async def list_category_latest(
     category: Annotated[str, Field(description="arXiv category (e.g. cs.LG).")],
     limit: Annotated[int, Field(description="Max papers after time filter.")] = 25,
-    hours: Annotated[int, Field(description="Rolling window in hours (client-side filter on published time).")] = 24,
+    hours: Annotated[
+        int,
+        Field(
+            description="Rolling window in hours by submission time. arXiv announces papers a day or more later, "
+            "so windows under 72 are often empty."
+        ),
+    ] = 72,
 ) -> dict[str, Any]:
     """LIST_CATEGORY_LATEST - Recent submissions in a category (~last ``hours``).
 

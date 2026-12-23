@@ -14,6 +14,7 @@ from typing import Any
 
 import httpx
 
+from arxiv_mcp.http import USER_AGENT
 from arxiv_mcp.sanitize import sanitize_text
 
 log = logging.getLogger("arxiv_mcp.wikipedia")
@@ -22,11 +23,8 @@ _WIKI_REST = "https://en.wikipedia.org/api/rest_v1"
 _WIKI_ACTION = "https://en.wikipedia.org/w/api.php"
 _TIMEOUT = 20.0
 _HEADERS = {
-    "User-Agent": (
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-        "AppleWebKit/537.36 (KHTML, like Gecko) "
-        "Chrome/124.0.0.0 Safari/537.36"
-    ),
+    # Wikimedia refuses made-up browser names with 403
+    "User-Agent": USER_AGENT,
     "Accept": "application/json",
 }
 

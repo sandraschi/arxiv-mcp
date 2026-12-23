@@ -1,13 +1,14 @@
 """Runtime configuration for arxiv-mcp."""
 
+import os
 from pathlib import Path
 
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
-def _repo_root() -> Path:
-    """Repo root, anchored on this module rather than the process CWD.
+def _default_data_dir() -> Path:
+    """Default storage folder, anchored on this module rather than the process CWD.
 
     Path.cwd() varies by launch method (NSSM AppDirectory, a dev shell, a Claude
     Desktop stdio instance, a scheduled task), so using it for storage defaults
@@ -17,14 +18,19 @@ def _repo_root() -> Path:
     this file has a TWIN at mcpb/src/arxiv_mcp/config.py which sits one level deeper.
     A fixed index that is correct for src/ resolves to mcpb/ in the twin, which is
     exactly the kind of silent divergence that caused the 2026-07-26 incident.
-    Falls back to the fixed index when there is no .git (installed/packaged copies),
-    where data_dir should come from the environment anyway.
+    Without a .git marker this is a packaged copy: a .mcpb folder is replaced on update
+    and a one-file exe unpacks to Temp, so the data goes to the per-user app folder, the
+    same one the desktop app uses. An existing folder of an older version stays in use.
     """
     here = Path(__file__).resolve()
     for parent in here.parents:
         if (parent / ".git").exists():
-            return parent
-    return here.parents[2]
+            return parent / "data" / "arxiv_mcp"
+    old = here.parents[2] / "data" / "arxiv_mcp"
+    if old.is_dir():
+        return old
+    base = os.environ.get("APPDATA") or Path.home() / ".local" / "share"
+    return Path(base) / "ai.fleet.arxiv-mcp"
 
 
 class Settings(BaseSettings):
@@ -141,7 +147,7 @@ class Settings(BaseSettings):
     def resolved_data_dir(self) -> Path:
         base = self.data_dir
         if base is None:
-            base = _repo_root() / "data" / "arxiv_mcp"
+            base = _default_data_dir()
         base = Path(base).resolve()
         base.mkdir(parents=True, exist_ok=True)
         return base
@@ -149,7 +155,7 @@ class Settings(BaseSettings):
     def resolved_temp_dir(self) -> Path:
         base = self.temp_dir
         if base is None:
-            base = _repo_root() / "data" / "arxiv_mcp" / "tmp"
+            base = _default_data_dir() / "tmp"
         base = Path(base).resolve()
         base.mkdir(parents=True, exist_ok=True)
         return base

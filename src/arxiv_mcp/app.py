@@ -995,7 +995,7 @@ async def api_preprints_search(
 async def api_category_latest(
     category: str = Query(..., min_length=2),
     limit: int = Query(25, ge=1, le=100),
-    hours: int = Query(24, ge=1, le=168),
+    hours: int = Query(72, ge=1, le=168),
 ) -> dict[str, Any]:
     rows = await papers.list_category_latest(category, limit=limit, hours=hours)
     return {"papers": [papers.paper_summary_to_dict(p) for p in rows]}

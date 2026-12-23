@@ -147,6 +147,19 @@ def _index_paper_chunks(
     return len(chunks)
 
 
+def stored_chunks(arxiv_id: str, settings: Settings | None = None) -> list[str]:
+    """The paper's chunks as ingested. Vectors must use the same ones: hybrid search joins on chunk_idx."""
+    settings = settings or load_settings()
+    conn = _connect(settings.resolved_data_dir())
+    try:
+        rows = conn.execute(
+            "SELECT body FROM chunks_fts WHERE arxiv_id = ? ORDER BY CAST(chunk_idx AS INTEGER)", (arxiv_id,)
+        ).fetchall()
+    finally:
+        conn.close()
+    return [r[0] for r in rows]
+
+
 def _fts_query_phrase(user_q: str) -> str:
     q = user_q.strip()
     if not q:
