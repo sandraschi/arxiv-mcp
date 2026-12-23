@@ -5,7 +5,7 @@
   "diagnostics_path": "/api/v1/diagnostics",
   "feature_smoke_path": "/api/stats",
   "window_title_re": "arXiv MCP",
-  "bridge_ok_text": "LIVE",
+  "bridge_ok_text": "Pipeline Healthy",
   "install_dir": "%LOCALAPPDATA%\\arXiv MCP",
   "operator_exe": "arxiv-mcp-native.exe",
   "backend_process_names": [

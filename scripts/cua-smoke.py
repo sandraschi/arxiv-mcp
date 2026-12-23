@@ -2,7 +2,7 @@
 
 """CUA smoke test for NSIS-installed fleet apps (pywinauto-mcp canary).
 
-CUA_SMOKE_VERSION = 19  (v19: a page covered by another
+CUA_SMOKE_VERSION = 20  (v20: OCR reads greyscale) (v19: a page covered by another
 window fails the nav walk) (v18: nav actuation is UIA Invoke ONLY - coordinate
 clicking removed entirely after fleet evidence (2026-11-07) proved pixel
 clicks on WebView2 links intermittently open link context menus instead of
@@ -68,7 +68,7 @@ def load_config(path: str | None = None) -> dict:
     return {k: _expand(v) for k, v in cfg.items()}
 
 
-CUA_SMOKE_VERSION = 19  # bump when template changes; see docstring
+CUA_SMOKE_VERSION = 20  # bump when template changes; see docstring
 
 
 def _check_version():
@@ -235,13 +235,14 @@ def cua_ocr_text(window_handle: int = 0, image_path: str = "") -> str:
         if image_path and os.path.exists(image_path):
             from PIL import Image
 
-            return pytesseract.image_to_string(Image.open(image_path))
+            # greyscale: Tesseract missed most of a dark page in colour (arxiv-mcp 0.7.1)
+            return pytesseract.image_to_string(Image.open(image_path).convert("L"))
         if window_handle:
             from PIL import Image
 
             capture = cua_screenshot(window_handle, f"{image_path or 'capture'}.png")
             if capture and os.path.exists(capture):
-                return pytesseract.image_to_string(Image.open(capture))
+                return pytesseract.image_to_string(Image.open(capture).convert("L"))
     except Exception:
         pass
     return ""
@@ -801,7 +802,7 @@ def _ocr_main_panel_text(snap_path: str) -> str:
                 import pytesseract
 
                 pytesseract.pytesseract.tesseract_cmd = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
-                return pytesseract.image_to_string(crop)
+                return pytesseract.image_to_string(crop.convert("L"))
             except Exception:
                 return ""
     except Exception:

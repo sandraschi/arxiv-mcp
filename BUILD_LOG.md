@@ -21,6 +21,8 @@
 - Packaged backend (HTTP and stdio): 50 tools, 9 of them called for real, all help pages present, listens on
   127.0.0.1 only.
 - Bundle: 50 tools from a clean unpack without the repo's environment.
+- CUA smoke, first run: 11 of 12. The bridge check read the dark dashboard in colour and missed its text, although all
+  screenshots show LIVE. The script reads greyscale now and looks for "Pipeline Healthy".
 - Not tested: Calibre export, code-hunt and firefront scans, deep analysis with a language model.
 
 ## Build 2026-10-05 (v0.7.1)
