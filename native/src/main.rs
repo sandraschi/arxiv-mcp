@@ -25,7 +25,7 @@ fn main() {
             tauri::async_runtime::spawn(async move {
                 if let Err(e) = start_backend(handle.clone(), handle.state::<BackendProcess>()).await
                 {
-                    eprintln!("Backend error: {}", e);
+                    backend::log_line(&handle, &format!("Backend error: {e}"));
                     let _ = handle.emit("backend-status", format!("error: {}", e));
                 }
             });

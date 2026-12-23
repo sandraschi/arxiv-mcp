@@ -160,6 +160,12 @@ if (Test-Path $envExample) {
     Write-Host "  WARNING: .env.example not found at repo root" -ForegroundColor DarkYellow
 }
 
+Push-Location $PSScriptRoot
+$cliVersion = ((npx @tauri-apps/cli --version) -split ' ')[-1]  # the CLI that builds; its template must match
+Pop-Location
+# Installer template with the "Register in AI tools" page. Without it the installer registers without asking.
+& "$(Split-Path -Parent $Root)\mcp-central-docs\scripts\patch-nsis-template.ps1" -OutFile "$PSScriptRoot\windows\installer.nsi" -CliVersion $cliVersion
+
 # Step 4: Single NSIS installer
 Write-Host "-> [4/5] Tauri NSIS bundle..." -ForegroundColor Yellow
 Push-Location $PSScriptRoot

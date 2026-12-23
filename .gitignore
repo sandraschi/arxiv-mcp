@@ -59,6 +59,7 @@ native/resources/*.exe
 native/binaries/*.exe
 native/target/
 native/gen/
+native/windows/installer.nsi
 native/bundle/
 
 # --- CUA smoke reports ---

@@ -1,6 +1,6 @@
 use std::fs::{self, File, OpenOptions};
-use std::io::{Read, Write};
-use std::net::{SocketAddr, TcpListener, TcpStream, ToSocketAddrs};
+use std::io::Write;
+use std::net::{SocketAddr, TcpListener, TcpStream};
 use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
 use std::str::FromStr;
@@ -20,7 +20,6 @@ const ENV_PORT: &str = "ARXIV_MCP_PORT";
 const ENV_HOST: &str = "ARXIV_MCP_HOST";
 const ENV_TAURI: &str = "ARXIV_TAURI";
 const ENV_DATA_DIR: &str = "ARXIV_MCP_DATA_DIR";
-const HEALTH_PATH: &str = "/api/health";
 #[cfg(windows)]
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
@@ -31,7 +30,7 @@ fn dev_backend_path() -> Option<PathBuf> {
     path.exists().then_some(path)
 }
 
-fn log_line(app: &AppHandle, message: &str) {
+pub fn log_line(app: &AppHandle, message: &str) {
     eprintln!("[backend] {message}");
     if let Ok(dir) = app.path().app_log_dir() {
         let _ = fs::create_dir_all(&dir);
@@ -72,38 +71,6 @@ pub fn materialize_backend(app: &AppHandle) -> Result<PathBuf, String> {
     let s = bundled.to_string_lossy().to_string();
     let clean = s.strip_prefix("\\\\?\\").map(PathBuf::from).unwrap_or(bundled.clone());
     Ok(clean)
-}
-
-/// True if something on 127.0.0.1:port is not just bound but actually
-/// answering HTTP requests - i.e. a live, healthy backend, not a zombie
-/// that crashed mid-request and left the port bound with nothing behind it.
-/// See advanced-memory-mcp/src-tauri/src/backend.rs for the full rationale
-/// (same fix applied fleet-wide against a copied Tauri template that force-
-/// killed whatever held its backend port on every launch).
-fn port_holder_is_responsive(port: u16) -> bool {
-    let addr = match ("127.0.0.1", port).to_socket_addrs() {
-        Ok(mut addrs) => match addrs.next() {
-            Some(addr) => addr,
-            None => return false,
-        },
-        Err(_) => return false,
-    };
-    let mut stream = match TcpStream::connect_timeout(&addr, Duration::from_millis(500)) {
-        Ok(s) => s,
-        Err(_) => return false,
-    };
-    let _ = stream.set_read_timeout(Some(Duration::from_millis(1500)));
-    let _ = stream.set_write_timeout(Some(Duration::from_millis(500)));
-    let request = format!("GET {HEALTH_PATH} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nConnection: close\r\n\r\n");
-    if stream.write_all(request.as_bytes()).is_err() {
-        return false;
-    }
-    let mut buf = [0u8; 64];
-    let n = match stream.read(&mut buf) {
-        Ok(n) if n > 0 => n,
-        _ => return false,
-    };
-    String::from_utf8_lossy(&buf[..n]).split_whitespace().nth(1) == Some("200")
 }
 
 #[cfg(windows)]
@@ -151,16 +118,6 @@ pub fn stop_managed_child(state: &BackendProcess) {
 pub fn spawn_backend(app: AppHandle, state: &BackendProcess) -> Result<String, String> {
     stop_managed_child(state);
 
-    // Attach to an already-healthy backend instead of killing it. A
-    // genuinely dead/hung holder still gets force-killed below, unchanged.
-    if port_holder_is_responsive(BACKEND_PORT) {
-        log_line(
-            &app,
-            &format!("port {BACKEND_PORT} already serving and responsive - attaching instead of spawning a second backend"),
-        );
-        return Ok(format!("Attached to existing backend on port {BACKEND_PORT}"));
-    }
-
     if !free_port(BACKEND_PORT) {
         let msg = format!("port {BACKEND_PORT} is held by another program");
         log_line(&app, &msg);
@@ -168,26 +125,23 @@ pub fn spawn_backend(app: AppHandle, state: &BackendProcess) -> Result<String, S
     }
 
     let backend_path = materialize_backend(&app)?;
-    let workdir = app.path().executable_dir().ok().unwrap_or_default();
-
     // Runtime state (corpus SQLite, markdown, LanceDB) lives under the
     // OS app-data dir so NSIS upgrades never wipe the depot and the
     // install folder stays read-only-clean.
-    let data_dir = app
-        .path()
-        .app_data_dir()
-        .unwrap_or_else(|_| workdir.clone());
-    let _ = fs::create_dir_all(&data_dir);
+    let data_dir = app.path().app_data_dir().map_err(|e| format!("no app data folder: {e}"))?;
+    fs::create_dir_all(&data_dir).map_err(|e| format!("cannot create {}: {e}", data_dir.display()))?;
 
-    log_line(&app, &format!("spawning {} (cwd {}) on port {} (data {})", backend_path.display(), workdir.display(), BACKEND_PORT, data_dir.display()));
+    log_line(&app, &format!("spawning {} on port {} (data {})", backend_path.display(), BACKEND_PORT, data_dir.display()));
 
     let mut command = Command::new(&backend_path);
     command
-        .current_dir(&workdir)
+        // Not executable_dir(): that is Linux only, and Windows refuses to start a process in "".
+        .current_dir(&data_dir)
         .env(ENV_PORT, BACKEND_PORT.to_string())
         .env(ENV_HOST, "127.0.0.1")
         .env(ENV_TAURI, "1")
         .env(ENV_DATA_DIR, data_dir.to_string_lossy().to_string())
+        .stdin(Stdio::null())
         .stdout(Stdio::null()); // stdout to NUL - pipe buffer hangs the backend
 
     // Redirect stderr to a file so we can see crash tracebacks
@@ -235,7 +189,7 @@ pub fn spawn_backend(app: AppHandle, state: &BackendProcess) -> Result<String, S
                 }
             }
         }
-        log_line(&app_health, &format!("Backend health check FAILED — not listening on port {BACKEND_PORT} after 90 attempts"));
+        log_line(&app_health, &format!("Backend health check FAILED - not listening on port {BACKEND_PORT} after 90 attempts"));
         let _ = app_health.emit("backend-status", "error: backend not reachable");
     });
 
