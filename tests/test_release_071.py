@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 from fastmcp import Client
 
-from arxiv_mcp import config, help_content, server, wikipedia
+from arxiv_mcp import __version__, config, help_content, server, wikipedia
 from arxiv_mcp.config import Settings
 from arxiv_mcp.services import corpus, papers, vector_rag
 from arxiv_mcp.services.papers import build_query
@@ -87,3 +87,11 @@ async def test_bundle_lists_the_live_tools():
     listed = {t["name"] for t in json.loads((ROOT / "mcpb" / "manifest.json").read_text(encoding="utf-8"))["tools"]}
     assert listed == live
     assert "arxiv_help" in live  # registered last, and skipped without an error if app.py cannot be imported
+
+
+def test_versions_agree():
+    assert server.mcp.version == __version__
+    for rel in ("pyproject.toml", "mcpb/pyproject.toml"):
+        assert f'version = "{__version__}"' in (ROOT / rel).read_text(encoding="utf-8")
+    for rel in ("mcpb/manifest.json", "manifest.json", "glama.json", "native/tauri.conf.json"):
+        assert json.loads((ROOT / rel).read_text(encoding="utf-8"))["version"] == __version__

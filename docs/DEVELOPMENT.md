@@ -69,7 +69,7 @@ pre-commit install
 ```
 src/arxiv_mcp/       Python MCP server + FastAPI
 web_sota/            React + Vite dashboard (10771)
-tests/               pytest (190 tests)
+tests/               pytest (191 tests)
 config/              code-hunt watch lists, feeds
 docs/                Detailed guides
 ```

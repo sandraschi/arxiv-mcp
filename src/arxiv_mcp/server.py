@@ -13,7 +13,7 @@ from fastmcp.server import create_proxy
 from fastmcp.server.providers.skills import SkillsDirectoryProvider
 from pydantic import Field
 
-from arxiv_mcp import llm_providers
+from arxiv_mcp import __version__, llm_providers
 from arxiv_mcp.anthropic_blog import (
     KNOWN_POSTS,
 )
@@ -68,6 +68,7 @@ log = logging.getLogger(__name__)
 
 mcp = FastMCP(
     "arxiv-mcp",
+    version=__version__,
     instructions=(
         "High-density arXiv research tools: search, metadata, experimental HTML→Markdown, "
         "Semantic Scholar lineage, local corpus ingest, and structured synthesis prompts. "
