@@ -3,6 +3,27 @@ const base = import.meta.env.DEV ? "" : "http://127.0.0.1:11236";
 
 /** Base prefix for raw fetch calls (streaming bypasses the timeout wrapper). */
 export const API_BASE = base;
+/** Port of the backend this page talks to, for display. */
+export const API_PORT = import.meta.env.DEV ? "10770" : "11236";
+
+let backendUp: Promise<void> | null = null;
+
+/** The installed app's backend needs up to a minute to unpack on first start: hold requests until it answers. */
+export function waitForBackend(): Promise<void> {
+  if (import.meta.env.DEV) return Promise.resolve();
+  backendUp ??= (async () => {
+    for (let i = 0; i < 120; i++) {
+      try {
+        if ((await fetch(`${base}/api/health`)).ok) return;
+      } catch {
+        // not listening yet
+      }
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+    }
+  })();
+  return backendUp;
+}
+
 const TIMEOUT_MS = 30_000;
 
 async function parseErr(r: Response): Promise<string> {
@@ -20,10 +41,11 @@ async function parseErr(r: Response): Promise<string> {
   }
 }
 
-function fetchWithTimeout(
+async function fetchWithTimeout(
   url: string,
   init: RequestInit = {},
 ): Promise<Response> {
+  await waitForBackend();
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   return fetch(url, { ...init, signal: controller.signal })

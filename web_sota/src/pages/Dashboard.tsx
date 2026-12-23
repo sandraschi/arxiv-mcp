@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { apiGet, apiPost } from "@/api/client";
+import { API_PORT, apiGet, apiPost } from "@/api/client";
 import { LlmOnboarding } from "@/components/LlmOnboarding";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -188,12 +188,11 @@ export function Dashboard() {
             <h1 className="text-base font-semibold leading-none flex items-center gap-2">
               arXiv Intelligence Depot
               <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-muted text-muted-foreground border border-border/50">
-                {diag?.version ? `v${diag.version}` : "v0.7.0"}
+                {diag?.version ? `v${diag.version}` : "..."}
               </span>
             </h1>
             <p className="text-xs text-muted-foreground mt-0.5">
-              High-density arXiv pipeline · Port 10770 (REST/MCP) · Port 10771
-              (Web)
+              High-density arXiv pipeline · Port {API_PORT} (REST/MCP)
             </p>
           </div>
         </div>
@@ -228,7 +227,9 @@ export function Dashboard() {
 
       {err && (
         <div className="rounded-md border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300 flex items-center justify-between">
-          <span>Backend offline or unreachable on port 10770: {err}</span>
+          <span>
+            Backend offline or unreachable on port {API_PORT}: {err}
+          </span>
           <Button
             size="sm"
             variant="outline"

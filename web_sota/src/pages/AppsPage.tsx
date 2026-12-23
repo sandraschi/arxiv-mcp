@@ -10,7 +10,7 @@ import {
   Star,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { API_BASE } from "@/api/client";
+import { API_BASE, waitForBackend } from "@/api/client";
 
 type FleetApp = {
   id: string;
@@ -41,7 +41,8 @@ export function AppsPage() {
   const [view, setView] = useState<"cards" | "list">("cards");
 
   useEffect(() => {
-    fetch(`${API_BASE}/api/apps`)
+    waitForBackend()
+      .then(() => fetch(`${API_BASE}/api/apps`))
       .then((r) => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         return r.json();

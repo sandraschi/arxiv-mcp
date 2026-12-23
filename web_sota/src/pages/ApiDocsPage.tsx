@@ -1,3 +1,4 @@
+import { API_BASE, API_PORT } from "@/api/client";
 import { PageHero } from "@/components/layout/PageHero";
 
 export function ApiDocsPage() {
@@ -6,11 +7,11 @@ export function ApiDocsPage() {
       <PageHero
         eyebrow="FastAPI"
         title="API docs"
-        lead="Interactive OpenAPI (Swagger) for REST endpoints on port 10770. MCP tools use /mcp separately."
+        lead={`Interactive OpenAPI (Swagger) for REST endpoints on port ${API_PORT}. MCP tools use /mcp separately.`}
       />
       <iframe
         title="OpenAPI docs"
-        src="/docs"
+        src={`${API_BASE}/docs`}
         className="flex-1 w-full rounded-lg border border-border bg-background min-h-[480px]"
       />
     </div>

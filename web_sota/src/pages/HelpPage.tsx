@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { API_PORT } from "@/api/client";
 import { PageHero } from "@/components/layout/PageHero";
 import { Card, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
@@ -242,7 +243,7 @@ export function HelpPage() {
             <ul className="mt-3 text-sm text-muted-foreground space-y-2 list-disc pl-5">
               <li>
                 Backend API (and MCP over HTTP) on port{" "}
-                <strong className="text-foreground">10770</strong>.
+                <strong className="text-foreground">{API_PORT}</strong>.
               </li>
               <li>
                 Vite frontend preview on port{" "}
@@ -390,11 +391,11 @@ export function HelpPage() {
             <CardTitle>MCP (Model Context Protocol)</CardTitle>
             <p className="text-sm text-muted-foreground mt-2 leading-relaxed">
               This server exposes all its tools over MCP at{" "}
-              <code className="text-xs">http://127.0.0.1:10770/mcp</code>.
-              Clients like Cursor, Claude Desktop, and opencode can connect and
-              use the same search, ingest, and analysis tools programmatically.
-              The web UI is a thin layer on top of the same backend — everything
-              the browser can do, an MCP client can do too.
+              <code className="text-xs">{`http://127.0.0.1:${API_PORT}/mcp`}</code>
+              . Clients like Cursor, Claude Desktop, and opencode can connect
+              and use the same search, ingest, and analysis tools
+              programmatically. The web UI is a thin layer on top of the same
+              backend - everything the browser can do, an MCP client can do too.
             </p>
           </Card>
         </div>
