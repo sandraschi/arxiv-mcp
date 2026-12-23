@@ -12,7 +12,7 @@ export function ApiDocsPage() {
       <iframe
         title="OpenAPI docs"
         src={`${API_BASE}/docs`}
-        className="flex-1 w-full rounded-lg border border-border bg-background min-h-[480px]"
+        className="flex-1 w-full rounded-lg border border-border bg-white min-h-[480px]"
       />
     </div>
   );

@@ -174,8 +174,7 @@ The desktop app needs Windows 10/11 and nothing below. Running from source needs
 - **Python 3.11+** via [uv](https://docs.astral.sh/uv/)
 - **Node.js LTS** for the web dashboard (`web_sota/`)
 - Optional: [Ollama](https://ollama.com) for local epistemic deep analysis / sampling
-- Optional: `uv sync --extra rag` for LanceDB semantic search (recommended)
-- Optional: `uv sync --extra apps` for prefab paper cards
+- Optional extras: LanceDB semantic search (recommended) and prefab paper cards, see [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)
 
 ---
 

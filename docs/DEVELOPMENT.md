@@ -21,6 +21,11 @@ just install --extra dev
 
 Installs Python deps (`uv sync --extra dev`) and `web_sota` npm packages.
 
+Optional extras:
+
+- `uv sync --extra rag` for LanceDB semantic search (recommended)
+- `uv sync --extra apps` for prefab paper cards
+
 For RAG tests and semantic search:
 
 ```powershell
