@@ -10,9 +10,12 @@ a later "delegate to gateway when reachable" step is a drop-in.
 
 from __future__ import annotations
 
+import asyncio
+import functools
 import json
 import logging
 import os
+import ssl
 import sys
 import threading
 from collections.abc import AsyncIterator
@@ -370,6 +373,16 @@ def _parse_model_list(tag_style: str, payload: Any) -> list[str]:
     return [m.get("id", "") for m in data if isinstance(m, dict) and m.get("id")]
 
 
+@functools.cache
+def _load_tls_context() -> ssl.SSLContext:
+    return httpx.create_ssl_context()
+
+
+async def _tls_context() -> ssl.SSLContext:
+    """One shared context: every AsyncClient would load the certificates again and block the server meanwhile."""
+    return await asyncio.to_thread(_load_tls_context)
+
+
 async def probe_local(provider_id: str) -> tuple[bool, list[str]]:
     """Probe a local engine (fast timeout). Returns (reachable, models)."""
     row = require_provider(provider_id)
@@ -377,7 +390,7 @@ async def probe_local(provider_id: str) -> tuple[bool, list[str]]:
         raise ValueError(f"Provider '{provider_id}' is not local")
     url = row["base_url"] + row["models_path"]
     try:
-        async with httpx.AsyncClient(timeout=LOCAL_PROBE_TIMEOUT) as client:
+        async with httpx.AsyncClient(timeout=LOCAL_PROBE_TIMEOUT, verify=await _tls_context()) as client:
             resp = await client.get(url)
     except Exception as exc:
         logger.debug("local probe %s failed: %s", provider_id, exc)

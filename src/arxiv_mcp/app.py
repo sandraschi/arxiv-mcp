@@ -794,7 +794,8 @@ async def health() -> dict[str, str]:
 
 @router.get("/stats")
 async def api_stats() -> dict[str, Any]:
-    return corpus.depot_stats()
+    # the first call imports LanceDB, which takes seconds
+    return await asyncio.to_thread(corpus.depot_stats)
 
 
 @router.get("/categories")
