@@ -16,9 +16,12 @@ First release since 0.7.0. It also contains everything listed below under "Unrel
 - **Data folder**: the Claude Desktop bundle and the packaged backend keep the depot in `%APPDATA%\ai.fleet.arxiv-mcp`, not in the program folder, which is replaced on update.
 - **AI app registration**: the installed backend speaks MCP over stdio when an AI app starts it. It started a web server instead.
 - **Installer**: an `arxiv-mcp` entry in an AI app that points to another install is neither overwritten nor removed.
+- **Desktop app did not work**: the installed app could never start its backend, because it tried to start it in a folder without a name. Every page stayed offline.
 - **Desktop app**: it ends its whole backend on exit, and no longer stops an unrelated program that uses its port.
 - **Help and watch lists**: `arxiv_help` pages and the code-hunt lists are now part of the installer and the bundle.
-- **Desktop pages**: pages opened while the backend is still starting now wait for it, and the API docs page shows the API docs.
+- **Slow pages**: the first library status and AI provider requests no longer block the whole server, and leaving the Fleet apps page stops its health checks.
+- **Installer**: it asks before it registers arxiv-mcp in your AI apps.
+- **Desktop pages**: pages opened while the backend is still starting now wait for it and say so, and the API docs page shows the API docs.
 
 ### Added
 - `GET /api/v1/request-log`: the most recent requests, used by the installer smoke test.
