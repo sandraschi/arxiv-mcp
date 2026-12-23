@@ -31,7 +31,8 @@ foreach ($dir in $frontendDirs) {
     if (Test-Path "$frontend\package.json") {
         Write-Host "-> [1/5] Building frontend ($dir)..." -ForegroundColor Yellow
         Push-Location $frontend
-        npm install --silent 2>$null
+        npm ci --silent 2>$null
+        if ($LASTEXITCODE -ne 0) { throw "npm ci failed" }
 
         Write-Host "  tsc --noEmit..." -ForegroundColor Gray
         $tscOut = npx tsc --noEmit 2>&1
@@ -91,7 +92,11 @@ if (Test-Path $specFile) {
     # The frozen backend reads ARXIV_MCP_PORT/HOST (same env the Tauri spawn
     # uses) - MCP_PORT is NOT honored, so set the ARXIV_ vars here.
     Write-Host "  Smoke-testing frozen binary..." -ForegroundColor Yellow
-    $testPort = 11999
+    # A free port: with a fixed one, another repo's build answered in our place.
+    $listener = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopback, 0)
+    $listener.Start(); $testPort = $listener.LocalEndpoint.Port; $listener.Stop()
+    $oldData = $env:ARXIV_MCP_DATA_DIR
+    $env:ARXIV_MCP_DATA_DIR = Join-Path $env:TEMP 'arxiv-mcp-build-smoke'
     $oldPort = $env:ARXIV_MCP_PORT
     $oldHost = $env:ARXIV_MCP_HOST
     $env:ARXIV_MCP_PORT = "$testPort"
@@ -116,12 +121,22 @@ if (Test-Path $specFile) {
     }
     if (-not $healthy) {
         $crash = Get-Content "$Root\dist\pyi-crash.log" -Raw -ErrorAction SilentlyContinue
-        $testProc.Kill(); $testProc.Dispose()
+        taskkill.exe /F /T /PID $testProc.Id | Out-Null; $testProc.Dispose()
         throw "Frozen binary alive but /api/health unreachable on :$testPort after 120s - $_`n$crash"
     }
     Write-Host "  Frozen backend answers /api/health on :$testPort" -ForegroundColor Gray
-    $testProc.Kill(); $testProc.Dispose()
+    taskkill.exe /F /T /PID $testProc.Id | Out-Null; $testProc.Dispose()
     Remove-Item "$Root\dist\pyi-crash.log" -Force -ErrorAction SilentlyContinue
+
+    # The installer registers this exe in AI apps with MCP_TRANSPORT=stdio and no arguments.
+    Write-Host "  Smoke-testing frozen binary (stdio MCP handshake)..." -ForegroundColor Yellow
+    $oldTransport = $env:MCP_TRANSPORT; $oldApi = $env:ARXIV_MCP_API_URL
+    $env:MCP_TRANSPORT = 'stdio'
+    $env:ARXIV_MCP_API_URL = 'http://127.0.0.1:9/mcp'  # do not proxy to a running arxiv-mcp
+    & "$Root\.venv\Scripts\python.exe" "$Root\scripts\smoke_stdio.py" $frozenExe
+    $stdioExit = $LASTEXITCODE
+    $env:MCP_TRANSPORT = $oldTransport; $env:ARXIV_MCP_API_URL = $oldApi; $env:ARXIV_MCP_DATA_DIR = $oldData
+    if ($stdioExit -ne 0) { throw "Frozen binary failed the stdio MCP handshake" }
     Write-Host "  Frozen binary smoke test PASSED" -ForegroundColor Green
     Pop-Location
 } else {
@@ -157,8 +172,9 @@ Pop-Location
 $distDir = Join-Path $Root "dist"
 New-Item -ItemType Directory -Force -Path $distDir | Out-Null
 $nsisDir = "$PSScriptRoot\target\release\bundle\nsis"
-if (Test-Path $nsisDir) { Copy-Item "$nsisDir\*-setup.exe" "$distDir\" -Force }
+$version = (Get-Content "$PSScriptRoot\tauri.conf.json" -Raw | ConvertFrom-Json).version
+Copy-Item "$nsisDir\*_${version}_x64-setup.exe" "$distDir\${RepoName}-${version}-setup.exe" -Force
 $strayExe = "$PSScriptRoot\target\release\${RepoName}-backend.exe"
 if (Test-Path $strayExe) { Remove-Item $strayExe -Force; Write-Host "  Cleaned stray: $strayExe" -ForegroundColor DarkGray }
 Write-Host "=== Build complete ===" -ForegroundColor Green
-Write-Host "Ship: $nsisDir\*.exe"
+Write-Host "Ship: $distDir\${RepoName}-${version}-setup.exe"

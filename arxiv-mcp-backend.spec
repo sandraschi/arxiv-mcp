@@ -1,11 +1,14 @@
-﻿import sys, os
+import sys, os
 site_pkgs = os.path.abspath('.venv/Lib/site-packages')
 if site_pkgs not in sys.path:
     sys.path.insert(0, site_pkgs)
 # -*- mode: python ; coding: utf-8 -*-
 from PyInstaller.utils.hooks import copy_metadata
 
-datas = [("src/arxiv_mcp", "arxiv_mcp")]
+# config/ and docs/ are read at runtime (watch lists, arxiv_help)
+datas = [("src/arxiv_mcp", "arxiv_mcp"), ("config/*.json", "config")]
+HELP_DOCS = "BOTBLOCK_ANTIPATTERN CODEHUNT FLEET_INTEGRATION INSTALL PUBLICATION_AUTH READLY_INTEGRATION TOOLS".split()
+datas += [(f"docs/{n}.md", "docs") for n in HELP_DOCS]
 for pkg in ("fastapi", "uvicorn", "pydantic", "starlette", "httpx"):
     try:
         datas += copy_metadata(pkg)
@@ -53,6 +56,9 @@ a = Analysis(
     noarchive=True,
     optimize=0,
 )
+# The package folder is copied as data: leave editor backups and bytecode out.
+a.datas = [d for d in a.datas if '.bak' not in d[0] and '__pycache__' not in d[0]]
+
 pyz = PYZ(a.pure)
 
 exe = EXE(
