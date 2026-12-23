@@ -11,7 +11,9 @@ Clients: Claude Desktop, Cursor, Antigravity, Windsurf, OpenCode (JSON config fi
 Claude Code (through its own `claude mcp` CLI, never by editing ~/.claude.json).
 Only clients that are actually installed are touched. For each config file the script
 backs it up (timestamped .bak next to it), MERGES a single entry (never replaces the file),
-and is idempotent. -Uninstall removes only the entry it owns.
+and is idempotent. -Uninstall removes the entry called -Name, whoever wrote it. With -OwnedOnly
+(installers) an entry whose command is not -Command belongs to someone else: it is neither
+overwritten nor removed.
 
 OpenCode's config may contain comments (JSONC) which Windows PowerShell 5.1 cannot parse;
 in that case the file is left untouched and the manual snippet is printed.
@@ -32,10 +34,12 @@ param(
     [ValidateSet('claude-desktop', 'cursor', 'antigravity', 'windsurf', 'opencode', 'claude-code')]
     [string[]]$Clients,
     [switch]$Uninstall,
+    # Leave an entry alone when its command is not -Command. Needs -Command, also with -Uninstall.
+    [switch]$OwnedOnly,
     [switch]$List,
     [switch]$DryRun,
     # Machine-readable result: one JSON array [{id,label,status,detail}] on stdout, nothing else.
-    # status: not-found | present | absent | registered | updated | removed | skipped | dry-run
+    # status: not-found | present | absent | registered | updated | removed | kept | skipped | dry-run
     [switch]$Json,
     # Test hook: resolve USERPROFILE / APPDATA under this folder instead of the real ones.
     [string]$ConfigRoot
@@ -43,6 +47,7 @@ param(
 $ErrorActionPreference = 'Stop'
 
 if (-not $Uninstall -and -not $List -and -not $Command) { throw '-Command is required unless -Uninstall or -List.' }
+if ($OwnedOnly -and -not $Command) { throw '-OwnedOnly needs -Command to recognise its own entry.' }
 foreach ($p in $EnvPairs) {
     $i = $p.IndexOf('=')
     if ($i -lt 1) { throw "-EnvPairs entry must be KEY=VALUE, got '$p'" }
@@ -56,7 +61,7 @@ $utf8 = New-Object System.Text.UTF8Encoding($false)
 $defs = @(
     @{ Id = 'claude-desktop'; Label = 'Claude Desktop'; Dir = "$appData\Claude"; File = "$appData\Claude\claude_desktop_config.json"; Key = 'mcpServers'; Shape = 'std' },
     @{ Id = 'cursor'; Label = 'Cursor'; Dir = "$userHome\.cursor"; File = "$userHome\.cursor\mcp.json"; Key = 'mcpServers'; Shape = 'std' },
-    @{ Id = 'antigravity'; Label = 'Antigravity'; Dir = "$userHome\.gemini\antigravity"; File = "$userHome\.gemini\antigravity\mcp_config.json"; Key = 'mcpServers'; Shape = 'std' },
+    @{ Id = 'antigravity'; Label = 'Antigravity'; Dir = "$userHome\.gemini\config"; File = "$userHome\.gemini\config\mcp_config.json"; Key = 'mcpServers'; Shape = 'std' },
     @{ Id = 'windsurf'; Label = 'Windsurf'; Dir = "$userHome\.codeium\windsurf"; File = "$userHome\.codeium\windsurf\mcp_config.json"; Key = 'mcpServers'; Shape = 'std' },
     @{ Id = 'opencode'; Label = 'OpenCode'; Dir = "$userHome\.config\opencode"; File = "$userHome\.config\opencode\opencode.json"; Key = 'mcp'; Shape = 'opencode' }
 )
@@ -108,6 +113,10 @@ foreach ($d in $defs) {
 
     if ($List) { Write-Result $d.Label ($(if ($has) { 'present' } else { 'absent' })) $d.File; continue }
     if ($Uninstall -and -not $has) { Write-Result $d.Label 'absent' ''; continue }
+    if ($OwnedOnly -and $has) {
+        $owner = [string]@($cfg.($d.Key).$Name.command)[0]
+        if ($owner -ne $Command) { Write-Result $d.Label 'kept' "existing '$Name' entry belongs to another install"; continue }
+    }
     if ($DryRun) { Write-Result $d.Label 'dry-run' $d.File; continue }
 
     if ($null -eq $cfg) { $cfg = [pscustomobject]@{} }
@@ -137,8 +146,17 @@ if (-not $Clients -or $Clients -contains 'claude-code') {
         $prev = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
         try { & claude @CliArgs *> $null; return $LASTEXITCODE } finally { $ErrorActionPreference = $prev }
     }
+    # 'free' = no entry, 'own' = its command is ours, 'other' = someone else's
+    function Get-ClaudeOwner {
+        $prev = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+        try { $text = (& claude mcp get $Name 2>$null | Out-String -Width 4096); $code = $LASTEXITCODE } finally { $ErrorActionPreference = $prev }
+        if ($code -ne 0) { return 'free' }
+        if ($text.IndexOf($Command, [StringComparison]::OrdinalIgnoreCase) -ge 0) { return 'own' }
+        return 'other'
+    }
     if (-not $cc -or $ConfigRoot) { Write-Result 'Claude Code' 'not-found' '' }
     elseif ($List) { Write-Result 'Claude Code' ($(if ((Invoke-Claude @('mcp', 'get', $Name)) -eq 0) { 'present' } else { 'absent' })) '(user scope)' }
+    elseif ($OwnedOnly -and (Get-ClaudeOwner) -eq 'other') { Write-Result 'Claude Code' 'kept' "existing '$Name' entry belongs to another install" }
     elseif ($DryRun) { Write-Result 'Claude Code' 'dry-run' '' }
     elseif ($Uninstall) { [void](Invoke-Claude @('mcp', 'remove', '--scope', 'user', $Name)); Write-Result 'Claude Code' 'removed' '(user scope)' }
     else {
