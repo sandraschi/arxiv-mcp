@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
+import { waitForBackend } from "@/api/client";
 import { LoggerPanel } from "@/components/layout/LoggerPanel";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -132,6 +133,10 @@ export function AppLayout() {
   const [open, setOpen] = useState(true);
   const [mobile, setMobile] = useState(false);
   const loc = useLocation();
+  const [backendUp, setBackendUp] = useState(import.meta.env.DEV);
+  useEffect(() => {
+    void waitForBackend().then(() => setBackendUp(true));
+  }, []);
 
   return (
     <div className="min-h-screen flex text-foreground">
@@ -240,6 +245,15 @@ export function AppLayout() {
           </div>
         </header>
         <main className="flex-1 p-4 md:p-6 max-w-6xl w-full mx-auto">
+          {!backendUp && (
+            <p
+              role="status"
+              className="mb-4 rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm"
+            >
+              Starting the backend. The first start can take a minute; pages
+              fill in when it is ready.
+            </p>
+          )}
           <AnimatePresence mode="wait">
             <motion.div
               key={loc.pathname}

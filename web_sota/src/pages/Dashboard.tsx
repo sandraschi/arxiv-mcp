@@ -297,7 +297,7 @@ export function Dashboard() {
               <Terminal className="h-3.5 w-3.5 text-amber-400" />
             </div>
             <p className="text-xl font-bold font-mono tracking-tight mt-1 text-foreground">
-              {diag?.tool_count ?? "49"}
+              {diag?.tool_count ?? "..."}
             </p>
             <span className="text-[10px] text-muted-foreground mt-0.5 block truncate">
               FastMCP 3.2+ tools

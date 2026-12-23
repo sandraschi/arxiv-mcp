@@ -41,8 +41,10 @@ export function AppsPage() {
   const [view, setView] = useState<"cards" | "list">("cards");
 
   useEffect(() => {
+    // Hundreds of health checks: left running, they hold up the next page's requests.
+    const leave = new AbortController();
     waitForBackend()
-      .then(() => fetch(`${API_BASE}/api/apps`))
+      .then(() => fetch(`${API_BASE}/api/apps`, { signal: leave.signal }))
       .then((r) => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         return r.json();
@@ -52,7 +54,9 @@ export function AppsPage() {
         setApps(list);
         setFleetTotal(j.fleet_total ?? 0);
         list.forEach((a) => {
-          fetch(`${API_BASE}/api/apps/health?port=${a.port}`)
+          fetch(`${API_BASE}/api/apps/health?port=${a.port}`, {
+            signal: leave.signal,
+          })
             .then((r) => r.json())
             .then((h) => setHealth((prev) => ({ ...prev, [a.port]: h })))
             .catch(() =>
@@ -64,6 +68,7 @@ export function AppsPage() {
         });
       })
       .catch((e) => setError(e instanceof Error ? e.message : "load failed"));
+    return () => leave.abort();
   }, []);
 
   const categories = useMemo(() => {
