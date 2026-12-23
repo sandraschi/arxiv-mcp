@@ -27,9 +27,9 @@ just build-sidecar
 | Layer | Port | Notes |
 |-------|------|-------|
 | Tauri operator | — | Single install shortcut; WebView2 + UI |
-| Embedded Python backend | **11236** (fleet `arxiv-mcp-native` row) | Bundled resource → app cache → child process; depot data under `%APPDATA%\ai.fleet.arxiv-mcp` |
+| Embedded Python backend | **11308** (fleet `arxiv-mcp-native` row) | Bundled resource → app cache → child process; depot data under `%APPDATA%\ai.fleet.arxiv-mcp` |
 
-In production the UI calls `http://127.0.0.1:11236` directly (no dev proxy). The dev stack stays on 10770/10771 so both can run side-by-side.
+In production the UI calls `http://127.0.0.1:11308` directly (no dev proxy). The dev stack stays on 10770/10771 so both can run side-by-side.
 
 ## Dev mode
 

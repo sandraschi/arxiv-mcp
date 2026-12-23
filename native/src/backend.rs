@@ -14,7 +14,7 @@ use tauri::{AppHandle, Emitter, Manager};
 pub struct BackendProcess(pub Mutex<Option<Child>>);
 
 const BACKEND_NAME: &str = "arxiv-mcp-backend.exe";
-const BACKEND_PORT: u16 = 11236;
+const BACKEND_PORT: u16 = 11308;
 const BACKEND_TAG: &str = "arxiv-mcp-backend-x86_64-pc-windows-msvc.exe";
 const ENV_PORT: &str = "ARXIV_MCP_PORT";
 const ENV_HOST: &str = "ARXIV_MCP_HOST";

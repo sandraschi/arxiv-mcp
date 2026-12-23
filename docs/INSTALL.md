@@ -7,7 +7,7 @@
 1. [Releases](https://github.com/sandraschi/arxiv-mcp/releases/latest): **`arxiv-mcp-0.7.1-setup.exe`**
 2. Double-click → install → launch **arXiv MCP**
 
-No build step. The app starts its own backend on **11236**.
+No build step. The app starts its own backend on **11308**.
 
 ## From source (developers)
 

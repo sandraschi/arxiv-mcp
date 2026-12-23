@@ -7,7 +7,7 @@ $DevDir = "$PSScriptRoot\binaries"
 New-Item -ItemType Directory -Force -Path $ResourceDir, $DevDir | Out-Null
 # Operator backend port (fleet registry arxiv-mcp-native backend). NEVER the dev
 # backend port 10770: the installed app must run side-by-side with start.ps1.
-$BackendPort = 11236
+$BackendPort = 11308
 
 Write-Host "=== ${RepoName} Tauri Release Build ===" -ForegroundColor Cyan
 

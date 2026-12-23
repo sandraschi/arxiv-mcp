@@ -140,7 +140,7 @@ Every line below is a real prompt you can paste into chat once the server is con
 |---------|------|-----|
 | Backend (REST + MCP `/mcp`) | 10770 | http://127.0.0.1:10770 |
 | Web dashboard | 10771 | http://127.0.0.1:10771 |
-| Installed desktop app (own backend) | 11236 | http://127.0.0.1:11236 |
+| Installed desktop app (own backend) | 11308 | http://127.0.0.1:11308 |
 
 ---
 

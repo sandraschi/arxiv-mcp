@@ -1,5 +1,5 @@
 {
-  "backend_port": 11236,
+  "backend_port": 11308,
   "product_name": "arXiv MCP",
   "health_path": "/api/health",
   "diagnostics_path": "/api/v1/diagnostics",
@@ -16,6 +16,6 @@
   "uninstall_registry_filter": "*arXiv MCP*",
   "env_vars": {
     "ARXIV_TAURI": "1",
-    "ARXIV_MCP_PORT": "11236"
+    "ARXIV_MCP_PORT": "11308"
   }
 }

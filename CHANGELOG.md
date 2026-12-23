@@ -4,6 +4,11 @@ All notable changes to **arxiv-mcp** are documented here.
 
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [Unreleased]
+
+### Changed
+- The desktop app's backend port is now 11308 (was 11236, which the fleet registry gave to etherpad-mcp). Registered as `arxiv-mcp-native`. Copies installed before this keep 11236 until a new installer is built.
+
 ## [0.7.1] - 2026-12-23
 
 First release since 0.7.0. It also contains everything listed below under "Unreleased".

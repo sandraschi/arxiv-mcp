@@ -1,10 +1,10 @@
-/** Empty in Vite dev (proxy to dev backend :10770); direct operator backend :11236 in production / Tauri. */
-const base = import.meta.env.DEV ? "" : "http://127.0.0.1:11236";
+/** Empty in Vite dev (proxy to dev backend :10770); direct operator backend :11308 in production / Tauri. */
+const base = import.meta.env.DEV ? "" : "http://127.0.0.1:11308";
 
 /** Base prefix for raw fetch calls (streaming bypasses the timeout wrapper). */
 export const API_BASE = base;
 /** Port of the backend this page talks to, for display. */
-export const API_PORT = import.meta.env.DEV ? "10770" : "11236";
+export const API_PORT = import.meta.env.DEV ? "10770" : "11308";
 
 let backendUp: Promise<void> | null = null;
 
