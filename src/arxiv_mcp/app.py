@@ -49,6 +49,7 @@ from arxiv_mcp.lab_blog import (
 from arxiv_mcp.lab_blog import (
     list_lab_posts as _list_lab_posts,
 )
+from arxiv_mcp.request_log import LOG_PATH, RequestLog, RequestLogMiddleware
 from arxiv_mcp.server import mcp
 from arxiv_mcp.services import corpus, papers
 from arxiv_mcp.startup_probe import run_startup_probes
@@ -1663,6 +1664,13 @@ def build_app() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
+    request_log = RequestLog()
+    app.add_middleware(RequestLogMiddleware, log=request_log)
+
+    @app.get(LOG_PATH, include_in_schema=False)
+    async def api_request_log() -> dict[str, Any]:
+        return request_log.snapshot()
+
     app.include_router(router)
 
     # Mount the MCP HTTP app. Since the internal route is at "/" and the

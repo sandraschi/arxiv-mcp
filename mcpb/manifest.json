@@ -2,14 +2,24 @@
   "manifest_version": "0.2",
   "name": "arxiv-mcp",
   "version": "0.7.1",
-  "description": "FastMCP 3.2.0 arXiv research server with LanceDB RAG and deep epistemic profiling",
-  "author": { "name": "Sandra Schipal" },
+  "description": "arXiv research server: search, full text, local RAG depot, citation graphs, epistemic profiles",
+  "author": {
+    "name": "Sandra Schipal"
+  },
   "server": {
     "type": "python",
     "entry_point": "src/arxiv_mcp/server.py",
     "mcp_config": {
       "command": "uv",
-      "args": ["run","--directory","${__dirname}","python","-m","arxiv_mcp","--stdio"],
+      "args": [
+        "run",
+        "--directory",
+        "${__dirname}",
+        "python",
+        "-m",
+        "arxiv_mcp",
+        "--stdio"
+      ],
       "env": {
         "PYTHONPATH": "${__dirname}/src",
         "PYTHONUNBUFFERED": "1"
@@ -17,125 +27,205 @@
     }
   },
   "tools": [
-    { "name": "api_logs", "description": "api_logs" },
-    { "name": "api_logs_push", "description": "api_logs_push" },
-    { "name": "api_llm_settings_get", "description": "api_llm_settings_get" },
-    { "name": "api_llm_settings_save", "description": "api_llm_settings_save" },
-    { "name": "health", "description": "health" },
-    { "name": "api_stats", "description": "api_stats" },
-    { "name": "api_categories", "description": "api_categories" },
-    { "name": "api_search", "description": "api_search" },
-    { "name": "api_preprints_search", "description": "api_preprints_search" },
-    { "name": "api_category_latest", "description": "api_category_latest" },
-    { "name": "api_search_advanced", "description": "api_search_advanced" },
-    { "name": "api_paper", "description": "api_paper" },
-    { "name": "api_corpus", "description": "api_corpus" },
-    { "name": "api_corpus_item", "description": "api_corpus_item" },
-    { "name": "api_depot_search", "description": "api_depot_search" },
-    { "name": "api_depot_rag_status", "description": "api_depot_rag_status" },
-    { "name": "api_depot_rag_reindex", "description": "api_depot_rag_reindex" },
-    { "name": "api_firefront_scan", "description": "api_firefront_scan" },
-    { "name": "api_codehunt_scan", "description": "api_codehunt_scan" },
-    { "name": "api_codehunt_repoll", "description": "api_codehunt_repoll" },
-    { "name": "api_codehunt_stats", "description": "api_codehunt_stats" },
-    { "name": "api_codehunt_media_check", "description": "api_codehunt_media_check" },
-    { "name": "api_pipeline_liveness", "description": "api_pipeline_liveness" },
-    { "name": "api_readly_settings", "description": "api_readly_settings" },
-    { "name": "api_publication_subscriptions", "description": "api_publication_subscriptions" },
-    { "name": "api_media_settings_get", "description": "api_media_settings_get" },
-    { "name": "api_media_settings_patch", "description": "api_media_settings_patch" },
-    { "name": "api_help_index", "description": "api_help_index" },
-    { "name": "api_help_topic", "description": "api_help_topic" },
-    { "name": "api_depot_ingest", "description": "api_depot_ingest" },
-    { "name": "api_depot_ingest_analyze", "description": "api_depot_ingest_analyze" },
-    { "name": "api_depot_analyze", "description": "api_depot_analyze" },
-    { "name": "api_depot_deep_analyze", "description": "api_depot_deep_analyze" },
-    { "name": "api_depot_epistemics_filter", "description": "api_depot_epistemics_filter" },
-    { "name": "api_calibre_ingest", "description": "api_calibre_ingest" },
-    { "name": "api_favorites_list", "description": "api_favorites_list" },
-    { "name": "api_favorites_add", "description": "api_favorites_add" },
-    { "name": "api_favorites_remove", "description": "api_favorites_remove" },
-    { "name": "api_tools", "description": "api_tools" },
-    { "name": "api_capabilities", "description": "api_capabilities" },
-    { "name": "api_skills", "description": "api_skills" },
-    { "name": "api_llm_discover", "description": "api_llm_discover" },
-    { "name": "api_lab_sources", "description": "api_lab_sources" },
-    { "name": "api_lab_posts", "description": "api_lab_posts" },
-    { "name": "api_lab_fetch", "description": "api_lab_fetch" },
-    { "name": "api_anthropic_posts", "description": "api_anthropic_posts" },
-    { "name": "api_anthropic_fetch", "description": "api_anthropic_fetch" },
-    { "name": "api_prompts", "description": "api_prompts" },
-    { "name": "api_fleet", "description": "api_fleet" },
-    { "name": "api_diagnostics", "description": "api_diagnostics" },
-    { "name": "root", "description": "root" },
-    { "name": "well_known_mcp_manifest", "description": "well_known_mcp_manifest" },
-    { "name": "search_papers", "description": "search_papers" },
-    { "name": "get_paper_details", "description": "get_paper_details" },
-    { "name": "fetch_full_text", "description": "fetch_full_text" },
-    { "name": "list_category_latest", "description": "list_category_latest" },
-    { "name": "find_connected_papers", "description": "find_connected_papers" },
-    { "name": "ingest_paper_to_corpus", "description": "ingest_paper_to_corpus" },
-    { "name": "analyze_paper_epistemics", "description": "analyze_paper_epistemics" },
-    { "name": "ingest_and_analyze_paper", "description": "ingest_and_analyze_paper" },
-    { "name": "deep_analyze_paper_epistemics", "description": "deep_analyze_paper_epistemics" },
-    { "name": "epistemic_job", "description": "epistemic_job" },
-    { "name": "list_depot_by_epistemics", "description": "list_depot_by_epistemics" },
-    { "name": "check_benchmark_claim", "description": "check_benchmark_claim" },
-    { "name": "search_depot_corpus", "description": "search_depot_corpus" },
-    { "name": "depot_rag_status", "description": "depot_rag_status" },
-    { "name": "reindex_depot_vectors", "description": "reindex_depot_vectors" },
-    { "name": "store_paper_to_calibre", "description": "store_paper_to_calibre" },
-    { "name": "compare_papers_convergence", "description": "compare_papers_convergence" },
-    { "name": "search", "description": "search" },
-    { "name": "search_advanced", "description": "search_advanced" },
-    { "name": "get_paper", "description": "get_paper" },
-    { "name": "get_content", "description": "get_content" },
-    { "name": "get_recent", "description": "get_recent" },
-    { "name": "list_categories", "description": "list_categories" },
-    { "name": "resolve_doi", "description": "resolve_doi" },
-    { "name": "fetch_doi_content", "description": "fetch_doi_content" },
-    { "name": "arxiv_agentic_assist", "description": "arxiv_agentic_assist" },
-    { "name": "arxiv_sampling_hint", "description": "arxiv_sampling_hint" },
-    { "name": "fetch_lab_post", "description": "fetch_lab_post" },
-    { "name": "list_lab_posts", "description": "list_lab_posts" },
-    { "name": "fetch_wikipedia_summary", "description": "fetch_wikipedia_summary" },
-    { "name": "search_wikipedia", "description": "search_wikipedia" },
-    { "name": "fetch_wikipedia_sections", "description": "fetch_wikipedia_sections" },
-    { "name": "fetch_anthropic_post", "description": "fetch_anthropic_post" },
-    { "name": "list_anthropic_posts", "description": "list_anthropic_posts" },
-    { "name": "check_invisible_text", "description": "check_invisible_text" },
-    { "name": "_arxiv_api_error_response_relevance", "description": "_arxiv_api_error_response(relevance)" },
-    { "name": "_arxiv_api_error_response_submitted", "description": "_arxiv_api_error_response(submitted)" },
-    { "name": "_arxiv_api_error_response_updated", "description": "_arxiv_api_error_response(updated)" },
-    { "name": "searchAdvanced", "description": "arxiv.org HTML search; JSON with success, papers, parse_stats, or structured error." },
-    { "name": "getPaper", "description": "arxiv.org HTML search; JSON with success, papers, parse_stats, or structured error." },
-    { "name": "getContent", "description": "arxiv.org HTML search; JSON with success, papers, parse_stats, or structured error." },
-    { "name": "getRecent", "description": "arxiv.org HTML search; JSON with success, papers, parse_stats, or structured error." },
-    { "name": "listCategories", "description": "arxiv.org HTML search; JSON with success, papers, parse_stats, or structured error." },
-    { "name": "run_firefront_scan_tool", "description": "arxiv.org HTML search; JSON with success, papers, parse_stats, or structured error." },
-    { "name": "show_paper_card", "description": "arxiv.org HTML search; JSON with success, papers, parse_stats, or structured error." },
-    { "name": "show_depot_rag_status_card", "description": "arxiv.org HTML search; JSON with success, papers, parse_stats, or structured error." },
-    { "name": "show_depot_stats_card", "description": "arxiv.org HTML search; JSON with success, papers, parse_stats, or structured error." },
-    { "name": "show_citation_graph_card", "description": "arxiv.org HTML search; JSON with success, papers, parse_stats, or structured error." },
-    { "name": "show_epistemic_profile_card", "description": "arxiv.org HTML search; JSON with success, papers, parse_stats, or structured error." },
-    { "name": "research_workflow_prompt", "description": "arxiv.org HTML search; JSON with success, papers, parse_stats, or structured error." },
-    { "name": "generate_summary_prompt", "description": "arxiv.org HTML search; JSON with success, papers, parse_stats, or structured error." },
-    { "name": "consciousness_survey_prompt", "description": "arxiv.org HTML search; JSON with success, papers, parse_stats, or structured error." },
-    { "name": "ai_consciousness_prompt", "description": "arxiv.org HTML search; JSON with success, papers, parse_stats, or structured error." },
-    { "name": "neurophilosophy_prompt", "description": "arxiv.org HTML search; JSON with success, papers, parse_stats, or structured error." },
-    { "name": "convergence_analysis_prompt", "description": "arxiv.org HTML search; JSON with success, papers, parse_stats, or structured error." },
-    { "name": "firefront_scan_prompt", "description": "arxiv.org HTML search; JSON with success, papers, parse_stats, or structured error." },
-    { "name": "corpus_build_prompt", "description": "arxiv.org HTML search; JSON with success, papers, parse_stats, or structured error." },
-    { "name": "replication_audit_prompt", "description": "arxiv.org HTML search; JSON with success, papers, parse_stats, or structured error." },
-    { "name": "epistemic_profile_prompt", "description": "arxiv.org HTML search; JSON with success, papers, parse_stats, or structured error." },
-    { "name": "citation_map_prompt", "description": "arxiv.org HTML search; JSON with success, papers, parse_stats, or structured error." },
-    { "name": "run_codehunt_scan_tool", "description": "run_codehunt_scan_tool" },
-    { "name": "repoll_codehunt_tool", "description": "repoll_codehunt_tool" },
-    { "name": "codehunt_stats_tool", "description": "codehunt_stats_tool" },
-    { "name": "check_codehunt_media_tool", "description": "check_codehunt_media_tool" },
-    { "name": "pipeline_liveness_tool", "description": "pipeline_liveness_tool" },
-    { "name": "query_logs", "description": "query_logs" },
-    { "name": "arxiv_help", "description": "arxiv_help" },
-    { "name": "_truncate", "description": "_truncate" }
+    {
+      "name": "arxiv_shutdown",
+      "description": "Orderly self-termination for agents and the fleet launcher."
+    },
+    {
+      "name": "search_papers",
+      "description": "Query arXiv with optional category filters and sorting."
+    },
+    {
+      "name": "get_paper_details",
+      "description": "Full metadata: title, abstract, authors, links."
+    },
+    {
+      "name": "fetch_full_text",
+      "description": "arXiv HTML->Markdown with PDF fallback when HTML is missing."
+    },
+    {
+      "name": "list_category_latest",
+      "description": "Recent submissions in a category (~last `hours`)."
+    },
+    {
+      "name": "find_connected_papers",
+      "description": "Citation/reference lineage via Semantic Scholar with OpenAlex fallback."
+    },
+    {
+      "name": "ingest_paper_to_corpus",
+      "description": "Persist Markdown + section-aware chunks for local RAG."
+    },
+    {
+      "name": "analyze_paper_epistemics",
+      "description": "Classify what kind of knowing a paper requires."
+    },
+    {
+      "name": "ingest_and_analyze_paper",
+      "description": "HTML-first ingest + rule + deep LLM epistemic profile."
+    },
+    {
+      "name": "deep_analyze_paper_epistemics",
+      "description": "Claim-level epistemic profile (rule + LLM)."
+    },
+    {
+      "name": "epistemic_job",
+      "description": "Job-based deep epistemic analysis (submit / status / list / cancel)."
+    },
+    {
+      "name": "list_depot_by_epistemics",
+      "description": "Filter ingested papers by epistemic profile flags."
+    },
+    {
+      "name": "check_benchmark_claim",
+      "description": "Verify a claimed benchmark score against Epoch AI's public database."
+    },
+    {
+      "name": "search_depot_corpus",
+      "description": "Search ingested full text in the local depot."
+    },
+    {
+      "name": "depot_rag_status",
+      "description": "LanceDB vector index health and chunk counts."
+    },
+    {
+      "name": "reindex_depot_vectors",
+      "description": "Rebuild LanceDB embeddings for all ingested papers."
+    },
+    {
+      "name": "store_paper_to_calibre",
+      "description": "Download arXiv paper PDF and add to Calibre library."
+    },
+    {
+      "name": "compare_papers_convergence",
+      "description": "Bundle abstracts for cross-paper synthesis."
+    },
+    {
+      "name": "search",
+      "description": "arxiv.org HTML search (abstracts + authors per hit)."
+    },
+    {
+      "name": "searchAdvanced",
+      "description": "Field-scoped HTML search (finer than `search`)."
+    },
+    {
+      "name": "getPaper",
+      "description": "Metadata from the arxiv.org abstract HTML page."
+    },
+    {
+      "name": "getContent",
+      "description": "Full text via **Jina Reader** (third-party), not arXiv."
+    },
+    {
+      "name": "getRecent",
+      "description": "Recent listing for one category via the arXiv API."
+    },
+    {
+      "name": "listCategories",
+      "description": "Curated list of common categories (code, name, group)."
+    },
+    {
+      "name": "resolve_doi",
+      "description": "Metadata + OA status for a DOI."
+    },
+    {
+      "name": "fetch_doi_content",
+      "description": "Resolve a DOI, download the OA PDF, extract text."
+    },
+    {
+      "name": "arxiv_agentic_assist",
+      "description": "Multi-step research plan via MCP sampling (FastMCP 3.1)."
+    },
+    {
+      "name": "arxiv_sampling_hint",
+      "description": "Suggest queries and categories (uses `ctx.sample` when available)."
+    },
+    {
+      "name": "llm_ops",
+      "description": "Manage the local LLM engine: list models, switch model, check status."
+    },
+    {
+      "name": "fetch_lab_post",
+      "description": "Fetch and parse a post from any supported AI lab blog."
+    },
+    {
+      "name": "list_lab_posts",
+      "description": "List posts from any supported AI lab blog index."
+    },
+    {
+      "name": "fetch_wikipedia_summary",
+      "description": "Fetch Wikipedia page summary via REST API."
+    },
+    {
+      "name": "search_wikipedia",
+      "description": "Search Wikipedia for pages matching a query."
+    },
+    {
+      "name": "fetch_wikipedia_sections",
+      "description": "Fetch the section structure of a Wikipedia page."
+    },
+    {
+      "name": "fetch_anthropic_post",
+      "description": "Fetch and parse an Anthropic blog or research post."
+    },
+    {
+      "name": "list_anthropic_posts",
+      "description": "List recent Anthropic blog, news or research posts."
+    },
+    {
+      "name": "show_paper_card",
+      "description": "Render arXiv paper metadata as a rich in-chat Prefab card."
+    },
+    {
+      "name": "show_depot_rag_status_card",
+      "description": "LanceDB RAG health as an in-chat Prefab card."
+    },
+    {
+      "name": "show_depot_stats_card",
+      "description": "Papers, favorites, chunks, and RAG summary."
+    },
+    {
+      "name": "show_epistemic_profile_card",
+      "description": "Claim-level epistemic profile as Prefab card."
+    },
+    {
+      "name": "show_citation_graph_card",
+      "description": "Semantic Scholar citations/references as Prefab card."
+    },
+    {
+      "name": "check_invisible_text",
+      "description": "Detect hidden/invisible text in a PDF file."
+    },
+    {
+      "name": "run_firefront_scan_tool",
+      "description": "Fetch a full arXiv window, keep only papers matching your interests."
+    },
+    {
+      "name": "run_codehunt_scan_tool",
+      "description": "Mine recent arXiv papers for open-weight code/repo drops."
+    },
+    {
+      "name": "repoll_codehunt_tool",
+      "description": "Re-check promised repos for liveness and push live drops."
+    },
+    {
+      "name": "codehunt_stats_tool",
+      "description": "Tracking DB summary: totals by status, China count, recent live drops."
+    },
+    {
+      "name": "check_codehunt_media_tool",
+      "description": "Probe HN + Google News + tech RSS ~1 week after arXiv pub."
+    },
+    {
+      "name": "pipeline_liveness_tool",
+      "description": "Alert when code-hunt digests are stale or aiwatcher push target is down."
+    },
+    {
+      "name": "query_logs",
+      "description": "Query the in-memory log ring buffer for recent log entries."
+    },
+    {
+      "name": "arxiv_help",
+      "description": "Documentation for code-hunt, watch authors, fleet/API keys, and tools."
+    }
   ]
 }
