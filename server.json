@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.sandraschi/arxiv-mcp",
   "description": "arXiv and DOI research for agents: search, full text, RAG, epistemic profiling",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "repository": {
     "url": "https://github.com/sandraschi/arxiv-mcp",
     "source": "github"
@@ -10,8 +10,8 @@
   "packages": [
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/sandraschi/arxiv-mcp/releases/download/v0.7.0/arxiv-mcp-v0.7.0.mcpb",
-      "fileSha256": "1b157d69446e96539f0f8798bf320f6126127c4cbf9aa36cc7ebeb28599d08a5",
+      "identifier": "https://github.com/sandraschi/arxiv-mcp/releases/download/v0.7.1/arxiv-mcp-0.7.1.mcpb",
+      "fileSha256": "b0208a70ae5c8eadd62adf146dc888882e1aaba986be30124c119babe89029ba",
       "transport": {
         "type": "stdio"
       }

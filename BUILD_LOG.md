@@ -1,5 +1,28 @@
 # BUILD_LOG.md — arxiv-mcp NSIS Build Records
 
+## Build 2026-12-23 (v0.7.1, release build)
+
+**Status:** installer built. Packaged backend and all pages of the built app checked; CUA smoke result: see below.
+
+### Failures on the way, and their fixes
+- The first build used the fixed test port 11999, where gazebo-mcp's build was already listening. The check now
+  takes a free port, uses a throwaway data folder and ends the whole process tree.
+- NSIS could not find `mcp-clients.nsh`: the include now uses `${__FILEDIR__}`.
+- "Target expects 1 parameters": the installer template was fetched for Tauri 2.13.1, but the build uses CLI 2.11.2.
+  `build.ps1` passes the version of the CLI that builds.
+- **The app window opened, but the backend never started.** `executable_dir()` returns nothing on Windows, so the
+  start folder was empty and Windows refused to start the process. `backend-spawn.log` shows this for every earlier
+  build. The backend now starts in the data folder, and start errors are written to the log.
+- After the Fleet apps page every page looked offline: 217 health checks were queued in front of them. They stop now
+  when the page is left.
+
+### Checks
+- 191 tests, ruff, Biome, tsc.
+- Packaged backend (HTTP and stdio): 50 tools, 9 of them called for real, all help pages present, listens on
+  127.0.0.1 only.
+- Bundle: 50 tools from a clean unpack without the repo's environment.
+- Not tested: Calibre export, code-hunt and firefront scans, deep analysis with a language model.
+
 ## Build 2026-10-05 (v0.7.1)
 
 **Status:** PASS (installer produced, sidecar smoke green)
