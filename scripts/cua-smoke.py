@@ -2,7 +2,9 @@
 
 """CUA smoke test for NSIS-installed fleet apps (pywinauto-mcp canary).
 
-CUA_SMOKE_VERSION = 20  (v20: OCR reads greyscale) (v19: a page covered by another
+CUA_SMOKE_VERSION = 20  (v22: window lookup no longer waits for
+hung programs) (v21: a missing window or unread bridge
+fails its phase, with the reason) (v20: OCR reads greyscale) (v19: a page covered by another
 window fails the nav walk) (v18: nav actuation is UIA Invoke ONLY - coordinate
 clicking removed entirely after fleet evidence (2026-11-07) proved pixel
 clicks on WebView2 links intermittently open link context menus instead of
@@ -68,7 +70,7 @@ def load_config(path: str | None = None) -> dict:
     return {k: _expand(v) for k, v in cfg.items()}
 
 
-CUA_SMOKE_VERSION = 20  # bump when template changes; see docstring
+CUA_SMOKE_VERSION = 22  # bump when template changes; see docstring
 
 
 def _check_version():
@@ -148,13 +150,30 @@ def cua_available() -> bool:
     return _HAS_PYWAUTO
 
 
-def _find_tauri_window(title_re: str):
-    """Find Tauri webview window - excludes classic apps by class_name."""
-    wins = pywinauto.findwindows.find_elements(title_re=title_re)
-    tauri = [w for w in wins if w.class_name != "QMainWindow"]
-    if not tauri:
-        raise RuntimeError(f"No Tauri window found (classes: {set(w.class_name for w in wins)})")
-    return tauri[0].handle
+def _tauri_windows(title_re: str) -> list[int]:
+    """Handles of visible windows with that title, classic Qt apps excluded.
+
+    Straight from Windows: pywinauto's find_elements asks every window on the desktop for
+    its title and waits for the hung ones, 15 s per call with two hung apps open."""
+    import ctypes
+    import re
+    from ctypes import wintypes
+
+    u = ctypes.windll.user32
+    found: list[int] = []
+
+    @ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+    def visit(hwnd, _):
+        if u.IsWindowVisible(hwnd):
+            title, cls = ctypes.create_unicode_buffer(512), ctypes.create_unicode_buffer(256)
+            u.GetWindowTextW(hwnd, title, 512)
+            u.GetClassNameW(hwnd, cls, 256)
+            if re.match(title_re, title.value) and cls.value not in ("QMainWindow", "Ghost"):
+                found.append(hwnd)
+        return True
+
+    u.EnumWindows(visit, 0)
+    return found
 
 
 def _get_window(handle: int):
@@ -171,29 +190,25 @@ def cua_find_window(title_re: str = "", retry_seconds: int = 10) -> dict | None:
     is a common false-negative source (window genuinely appears a couple
     seconds later).
     """
-    import pywinauto
+    import ctypes
+    from ctypes import wintypes
 
     deadline = time.monotonic() + retry_seconds
+    why = "no visible window has that title"
     while True:
-        try:
-            wins = pywinauto.findwindows.find_elements(title_re=title_re)
-            tauri = [w for w in wins if w.class_name != "QMainWindow"]
-            if tauri:
-                handle = tauri[0].handle
-                app = pywinauto.Application(backend="uia").connect(handle=handle)
-                win = app.window(handle=handle)
-                win.wait("visible", timeout=5)
-                rect = win.rectangle()
-                w = rect.width if isinstance(rect.width, int) else rect.width()
-                h = rect.height if isinstance(rect.height, int) else rect.height()
+        handles = _tauri_windows(title_re)
+        if handles:
+            u, r, title = ctypes.windll.user32, wintypes.RECT(), ctypes.create_unicode_buffer(512)
+            if u.GetWindowRect(wintypes.HWND(handles[0]), ctypes.byref(r)):
+                u.GetWindowTextW(wintypes.HWND(handles[0]), title, 512)
                 return {
-                    "handle": handle,
-                    "title": win.window_text(),
-                    "rect": {"left": rect.left, "top": rect.top, "width": w, "height": h},
+                    "handle": handles[0],
+                    "title": title.value,
+                    "rect": {"left": r.left, "top": r.top, "width": r.right - r.left, "height": r.bottom - r.top},
                 }
-        except Exception:
-            pass
+            why = "the window closed while it was measured"
         if time.monotonic() >= deadline:
+            log(f"no usable window for '{title_re}': {why}")
             return None
         time.sleep(1)
 
@@ -203,15 +218,15 @@ def cua_screenshot(window_handle: int = 0, output_path: str = "") -> str | None:
     try:
         import pywinauto
 
-        wins = pywinauto.findwindows.find_elements(title_re=WINDOW_TITLE_RE)
-        tauri = [w for w in wins if w.class_name != "QMainWindow"]
-        if tauri:
-            app = pywinauto.Application(backend="uia").connect(handle=tauri[0].handle)
-            win = app.window(handle=tauri[0].handle)
+        handles = _tauri_windows(WINDOW_TITLE_RE)
+        if handles:
+            app = pywinauto.Application(backend="uia").connect(handle=handles[0])
+            win = app.window(handle=handles[0])
             capture = win.capture_as_image()
             capture.save(output_path)
             return output_path
-    except Exception:
+    except Exception as e:
+        log(f"screenshot failed: {type(e).__name__}: {e}")
         return None
 
 
@@ -527,7 +542,7 @@ def verify_window():
             phase_fail(f"Window too small: {w}x{h}")
         _foreground_and_maximize(win.get("handle", 0))
     else:
-        log(f"Window matching '{WINDOW_TITLE_RE}' not found")
+        phase_fail(f"Window matching '{WINDOW_TITLE_RE}' not found")
 
 
 # ── Phase 5: Screenshot ──────────────────────────────────────────────
@@ -618,7 +633,7 @@ def verify_webview_bridge(output_dir: str):
         log(f"WebView OCR text: {text[:200]}")
         phase_fail(f"WebView bridge not OK - likely API_BASE/CSP/CORS (expected '{BRIDGE_OK_TEXT}')")
     else:
-        log("WebView bridge check skipped (no OCR available)")
+        phase_fail("WebView bridge not checked: no screenshot, or no text read from it")
 
 
 # ── Phase 9: Nav click-through ──────────────────────────────────────

@@ -27,6 +27,9 @@
   (moved in `7fa62fd`, BUG-122). Rebuild after every port change, and compare the build time with `git log`.
 - The same run replaced the user's own `arxiv-mcp` entry in Claude Code. `claude mcp get` hides entries blocked by
   `deniedMcpServers`, so the installer took the name for free. It now reads the owner from `~/.claude.json`.
+- CUA smoke, third run (2026-12-24, rebuilt installer): 10 of 12, the script never found the window. Two hung programs
+  on the PC made each pywinauto window lookup take 10 to 20 seconds. The script now asks Windows directly (4 ms), and a
+  missing window or unread bridge fails its phase instead of passing.
 - Not tested: Calibre export, code-hunt and firefront scans, deep analysis with a language model.
 
 ## Build 2026-10-05 (v0.7.1)
