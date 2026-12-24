@@ -125,15 +125,27 @@ async def test_llm_loaded_rejects_non_ollama(client: AsyncClient):
 
 
 @pytest.mark.asyncio
-async def test_apps_hub_lists_registry(client: AsyncClient):
+async def test_apps_hub_lists_registry(client: AsyncClient, tmp_path, monkeypatch):
+    registry = tmp_path / "fleet-registry.json"
+    registry.write_text('{"fleet": [{"id": "demo-mcp", "name": "demo-mcp", "port": 11246}]}', encoding="utf-8")
+    monkeypatch.setattr("arxiv_mcp.services.fleet_catalog.DEFAULT_REGISTRY_PATH", registry)
     async with client as c:
         resp = await c.get("/api/apps")
     assert resp.status_code == 200
     data = resp.json()
-    assert data["fleet_total"] > 100
+    assert data["fleet_total"] == 1
     assert data["apps"], "registry has webapp ports, hub must not be empty"
     first = data["apps"][0]
     assert {"id", "port", "url", "gh_url"} <= set(first)
+
+
+@pytest.mark.asyncio
+async def test_apps_hub_without_registry(client: AsyncClient, tmp_path, monkeypatch):
+    monkeypatch.setattr("arxiv_mcp.services.fleet_catalog.DEFAULT_REGISTRY_PATH", tmp_path / "missing.json")
+    async with client as c:
+        resp = await c.get("/api/apps")
+    assert resp.status_code == 200
+    assert resp.json()["apps"] == []
 
 
 @pytest.mark.asyncio
