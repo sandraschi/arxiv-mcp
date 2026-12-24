@@ -33,6 +33,7 @@
 - CUA smoke, fourth run (2026-12-24, same installer): 11 of 12, all 18 pages checked. Uninstalling worked, but the
   registry query through PowerShell ran into its 15 s limit. The script reads the registry directly now, fails when the
   app stays registered, and reads this app's own logs (it looked for pywinauto-mcp's before).
+- CUA smoke, fifth run (2026-12-24 02:37, same installer, sha256 `6825b215673e...`): 12 of 12, all 18 pages looked at.
 - Not tested: Calibre export, code-hunt and firefront scans, deep analysis with a language model.
 
 ## Build 2026-10-05 (v0.7.1)
