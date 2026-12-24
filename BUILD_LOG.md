@@ -37,6 +37,10 @@
 - First CI run after the push failed: ruff was only in the `dev` extra, and six browser tests did not match the pages.
   Five were outdated. One was a real fault: at the default window size the log bar covered the Help link. Fixed and
   rebuilt (2026-12-24, sha256 `d739c66c50fc...`, same backend); this installer needs its own smoke run.
+- CUA smoke, sixth run (2026-12-24 03:05, installer `d739c66c50fc...`): 12 of 12, all 18 pages looked at. Released and
+  listed in the MCP Registry the same night from `159579f`.
+- `scripts/mcpb-pack.ps1` writes the bundle's checksum into `dist/install.ps1`. Going back to an earlier bundle means
+  correcting that file too; the first upload had the wrong checksum and was replaced within minutes.
 - Not tested: Calibre export, code-hunt and firefront scans, deep analysis with a language model.
 
 ## Build 2026-10-05 (v0.7.1)
