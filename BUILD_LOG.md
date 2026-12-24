@@ -34,6 +34,9 @@
   registry query through PowerShell ran into its 15 s limit. The script reads the registry directly now, fails when the
   app stays registered, and reads this app's own logs (it looked for pywinauto-mcp's before).
 - CUA smoke, fifth run (2026-12-24 02:37, same installer, sha256 `6825b215673e...`): 12 of 12, all 18 pages looked at.
+- First CI run after the push failed: ruff was only in the `dev` extra, and six browser tests did not match the pages.
+  Five were outdated. One was a real fault: at the default window size the log bar covered the Help link. Fixed and
+  rebuilt (2026-12-24, sha256 `d739c66c50fc...`, same backend); this installer needs its own smoke run.
 - Not tested: Calibre export, code-hunt and firefront scans, deep analysis with a language model.
 
 ## Build 2026-10-05 (v0.7.1)
