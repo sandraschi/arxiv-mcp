@@ -131,10 +131,13 @@ dev = [
     { name = "pyinstaller" },
     { name = "pyright" },
     { name = "pytesseract" },
+    { name = "pytest" },
+    { name = "pytest-asyncio" },
     { name = "pytest-cov" },
     { name = "pywin32" },
     { name = "pywinauto" },
     { name = "respx" },
+    { name = "ruff" },
 ]
 
 [package.metadata]
@@ -175,10 +178,13 @@ dev = [
     { name = "pyinstaller", specifier = ">=6.22.2" },
     { name = "pyright", specifier = ">=1.1" },
     { name = "pytesseract", specifier = ">=0.3.13" },
+    { name = "pytest", specifier = ">=8.0.0" },
+    { name = "pytest-asyncio", specifier = ">=0.24.0" },
     { name = "pytest-cov", specifier = ">=7.1.0" },
     { name = "pywin32", specifier = ">=311" },
     { name = "pywinauto", specifier = ">=0.6.9" },
     { name = "respx", specifier = ">=0.23.1" },
+    { name = "ruff", specifier = ">=0.16.0,<0.17" },
 ]
 
 [[package]]

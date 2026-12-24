@@ -4,8 +4,8 @@ test.describe("Frontend", () => {
   test("Dashboard loads with KPIs", async ({ page }) => {
     await page.goto("/dashboard");
     await expect(page.getByTestId("dashboard")).toBeVisible();
-    await expect(page.getByTestId("backend-dot")).toBeVisible();
-    await expect(page.getByText("arxiv-mcp")).toBeVisible();
+    await expect(page.getByText("LIVE", { exact: true })).toBeVisible();
+    await expect(page.locator("aside").getByText("arxiv-mcp")).toBeVisible();
   });
 
   test("Sidebar navigation works across all pages", async ({ page }) => {
@@ -65,6 +65,7 @@ test.describe("Frontend", () => {
     await expect(page.getByTestId("depot-page")).toBeVisible();
     await expect(page.getByTestId("depot-ingest")).toBeVisible();
     await expect(page.getByTestId("depot-filters-toggle")).toBeVisible();
+    await page.getByRole("button", { name: "Split" }).click();
     await expect(page.getByTestId("depot-panels")).toBeVisible();
     await expect(page.getByTestId("depot-reader")).toBeVisible();
   });
@@ -81,17 +82,17 @@ test.describe("Frontend", () => {
 
   test("Logs page loads", async ({ page }) => {
     await page.goto("/logs");
-    await expect(page.getByText("Session logs")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Logs", exact: true })).toBeVisible();
   });
 
   test("Settings page loads", async ({ page }) => {
     await page.goto("/settings");
-    await expect(page.getByText("Configuration")).toBeVisible();
+    await expect(page.getByTestId("backend-status-text")).toContainText("ok");
   });
 
   test("Help page loads", async ({ page }) => {
     await page.goto("/help");
-    await expect(page.getByText("How this web UI is laid out")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Help", exact: true })).toBeVisible();
   });
 
   test("Framer Motion page transitions work", async ({ page }) => {

@@ -142,7 +142,7 @@ export function AppLayout() {
     <div className="min-h-screen flex text-foreground">
       <aside
         className={cn(
-          "hidden md:flex flex-col border-r border-border bg-card/40 backdrop-blur-xl h-screen sticky top-0 z-30 transition-all duration-300",
+          "hidden md:flex flex-col border-r border-border bg-card/40 backdrop-blur-xl h-screen pb-10 sticky top-0 z-30 transition-all duration-300",
           open ? "w-64" : "w-[4.5rem]",
         )}
       >

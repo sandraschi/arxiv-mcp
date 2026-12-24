@@ -6,10 +6,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
-### Changed
-- The desktop app's backend port is now 11308 (was 11236, which the fleet registry gave to etherpad-mcp). Registered as `arxiv-mcp-native`. Copies installed before this keep 11236 until a new installer is built.
-
-## [0.7.1] - 2026-12-23
+## [0.7.1] - 2026-12-24
 
 First release since 0.7.0. It also contains everything listed below under "Unreleased".
 
@@ -27,6 +24,11 @@ First release since 0.7.0. It also contains everything listed below under "Unrel
 - **Slow pages**: the first library status and AI provider requests no longer block the whole server, and leaving the Fleet apps page stops its health checks.
 - **Installer**: it asks before it registers arxiv-mcp in your AI apps.
 - **Desktop pages**: pages opened while the backend is still starting now wait for it and say so, and the API docs page shows the API docs.
+
+- **Sidebar**: the log bar no longer covers the Help link.
+
+### Changed
+- The desktop app's backend port is now 11308 (was 11236, which the fleet registry gave to etherpad-mcp). Registered as `arxiv-mcp-native`.
 
 ### Added
 - `GET /api/v1/request-log`: the most recent requests, used by the installer smoke test.
