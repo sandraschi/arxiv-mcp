@@ -2,7 +2,8 @@
 
 """CUA smoke test for NSIS-installed fleet apps (pywinauto-mcp canary).
 
-CUA_SMOKE_VERSION = 20  (v22: window lookup no longer waits for
+CUA_SMOKE_VERSION = 20  (v23: uninstall and log checks look at this
+app, and fail when it stays registered) (v22: window lookup no longer waits for
 hung programs) (v21: a missing window or unread bridge
 fails its phase, with the reason) (v20: OCR reads greyscale) (v19: a page covered by another
 window fails the nav walk) (v18: nav actuation is UIA Invoke ONLY - coordinate
@@ -70,7 +71,7 @@ def load_config(path: str | None = None) -> dict:
     return {k: _expand(v) for k, v in cfg.items()}
 
 
-CUA_SMOKE_VERSION = 22  # bump when template changes; see docstring
+CUA_SMOKE_VERSION = 23  # bump when template changes; see docstring
 
 
 def _check_version():
@@ -122,6 +123,7 @@ MAX_RETRY = 20
 RETRY_DELAY = 3
 
 _INSTALLED = False
+_STARTED = time.time()
 
 
 # ── Helpers (must be before CUA client) ────────────────────────────
@@ -1080,10 +1082,22 @@ def _get_request_log_count() -> int:
 
 def analyze_logs():
     """Read the Tauri app logs and report errors/warnings."""
-    log_paths = [
-        os.path.join(INSTALL_DIR, "pywinauto-mcp.log"),
-        os.path.expandvars(r"%APPDATA%\com.sandraschi.pywinauto-mcp\logs\backend-spawn.log"),
-    ]
+    repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    log_paths = []
+    for conf in ("native", "src-tauri"):
+        try:
+            with open(os.path.join(repo, conf, "tauri.conf.json"), encoding="utf-8") as f:
+                logs = os.path.join(os.environ["LOCALAPPDATA"], json.load(f)["identifier"], "logs")
+        except (OSError, ValueError, KeyError):
+            continue
+        # written since this run started: older logs belong to earlier builds
+        log_paths += [
+            os.path.join(logs, n)
+            for n in (os.listdir(logs) if os.path.isdir(logs) else [])
+            if n.endswith(".log") and os.path.getmtime(os.path.join(logs, n)) >= _STARTED
+        ]
+    if not log_paths:
+        log_warn("no app log from this run found, nothing analyzed")
     errors = []
     warnings = []
 
@@ -1109,7 +1123,7 @@ def analyze_logs():
         for err in errors[:10]:
             log(f"  ! {err[:200]}")
     else:
-        log("No errors found in logs")
+        log(f"No errors found in {len(log_paths)} log files")
 
     if warnings:
         log(f"Warnings: {len(warnings)}")
@@ -1131,24 +1145,33 @@ def uninstall():
         return
     r = subprocess.run([uninstaller, "/S"], capture_output=True, timeout=60)
     log(f"Uninstaller exited with code {r.returncode}")
-    time.sleep(2)
-    remaining = subprocess.run(
-        [
-            "powershell",
-            "-NoProfile",
-            "-Command",
-            "Get-ItemProperty 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*' "
-            "-ErrorAction SilentlyContinue | "
-            f"Where-Object {{ $_.DisplayName -like '{REGISTRY_FILTER}' }}",
-        ],
-        capture_output=True,
-        text=True,
-        timeout=15,
-    )
-    if remaining.stdout.strip():
-        log("WARNING: App may still be registered")
-    else:
-        log("Clean: app uninstalled")
+    # The NSIS uninstaller hands over to a copy of itself and returns at once: wait for the result.
+    for _ in range(30):
+        time.sleep(2)
+        if not _registered_apps():
+            log("Clean: app uninstalled")
+            return
+    phase_fail(f"still registered 60 s after uninstalling: {_registered_apps()}")
+
+
+def _registered_apps() -> list[str]:
+    """Uninstall entries that match, read directly (a PowerShell query timed out on a busy PC)."""
+    import fnmatch
+    import winreg
+
+    found = []
+    path = r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall"
+    for root in (winreg.HKEY_CURRENT_USER, winreg.HKEY_LOCAL_MACHINE):
+        with winreg.OpenKey(root, path) as key:
+            for i in range(winreg.QueryInfoKey(key)[0]):
+                try:
+                    with winreg.OpenKey(key, winreg.EnumKey(key, i)) as entry:
+                        name = str(winreg.QueryValueEx(entry, "DisplayName")[0])
+                except OSError:
+                    continue
+                if fnmatch.fnmatch(name.lower(), REGISTRY_FILTER.lower()):
+                    found.append(name)
+    return found
 
 
 # ── Main ──────────────────────────────────────────────────────────────

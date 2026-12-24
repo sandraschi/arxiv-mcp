@@ -30,6 +30,9 @@
 - CUA smoke, third run (2026-12-24, rebuilt installer): 10 of 12, the script never found the window. Two hung programs
   on the PC made each pywinauto window lookup take 10 to 20 seconds. The script now asks Windows directly (4 ms), and a
   missing window or unread bridge fails its phase instead of passing.
+- CUA smoke, fourth run (2026-12-24, same installer): 11 of 12, all 18 pages checked. Uninstalling worked, but the
+  registry query through PowerShell ran into its 15 s limit. The script reads the registry directly now, fails when the
+  app stays registered, and reads this app's own logs (it looked for pywinauto-mcp's before).
 - Not tested: Calibre export, code-hunt and firefront scans, deep analysis with a language model.
 
 ## Build 2026-10-05 (v0.7.1)
