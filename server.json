@@ -11,7 +11,7 @@
     {
       "registryType": "mcpb",
       "identifier": "https://github.com/sandraschi/arxiv-mcp/releases/download/v0.7.1/arxiv-mcp-0.7.1.mcpb",
-      "fileSha256": "b0208a70ae5c8eadd62adf146dc888882e1aaba986be30124c119babe89029ba",
+      "fileSha256": "b9da04781b082454417e3e3c8e58c4d7c5a9477aa07781197820ddf4fdadc47c",
       "transport": {
         "type": "stdio"
       }
